@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SecureCode Guardian{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hover-lift {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .stat-card {
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .chart-container {
+        animation: fadeInScale 0.8s ease-out;
+    }
+
+    @keyframes fadeInScale {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background-size: 200% 200%;
+        animation: gradientShift 4s ease infinite;
+    }
+
+    @keyframes gradientShift {
+
+        0%,
+        100% {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+    }
+
+    .pulse-ring {
+        animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+        0% {
+            transform: scale(0.33);
+        }
+
+        40%,
+        50% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+            transform: scale(1.2);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Stats with Enhanced Animations -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.1s">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-folder text-indigo-600 text-2xl"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Total Projects</dt>
+                        <dd class="text-lg font-medium text-gray-900" id="total-projects">0</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-gray-50 px-5 py-3">
+            <div class="text-sm">
+                <span class="text-green-600 font-medium">Active</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.2s">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-2xl animate-pulse"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Open Issues</dt>
+                        <dd class="text-lg font-medium text-gray-900" id="total-issues">0</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-red-50 px-5 py-3">
+            <div class="text-sm">
+                <span class="text-red-600 font-medium">Needs Attention</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.3s">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="relative">
+                        <i class="fas fa-shield-alt text-green-600 text-2xl"></i>
+                        <div class="absolute inset-0 rounded-full border border-green-300 pulse-ring"></div>
+                    </div>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Security Score</dt>
+                        <dd class="text-lg font-medium text-gray-900" id="avg-score">0</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-green-50 px-5 py-3">
+            <div class="text-sm">
+                <span class="text-green-600 font-medium">Overall Health</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.4s">
+        <div class="p-5">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-clock text-blue-600 text-2xl"></i>
+                </div>
+                <div class="ml-5 w-0 flex-1">
+                    <dl>
+                        <dt class="text-sm font-medium text-gray-500 truncate">Last Scan</dt>
+                        <dd class="text-lg font-medium text-gray-900" id="last-scan">Never</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="bg-blue-50 px-5 py-3">
+            <div class="text-sm">
+                <span class="text-blue-600 font-medium">Recent Activity</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section with Enhanced Animations -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Severity Distribution -->
+    <div class="bg-white shadow rounded-lg p-6 chart-container" style="animation-delay: 0.5s">
+        <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+            <i class="fas fa-chart-pie text-indigo-600 mr-2"></i>
+            Issues by Severity
+        </h3>
+        <div class="h-64">
+            <canvas id="severityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Version Trends -->
+    <div class="bg-white shadow rounded-lg p-6 chart-container" style="animation-delay: 0.6s">
+        <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+            <i class="fas fa-chart-line text-blue-600 mr-2"></i>
+            Version Trends
+        </h3>
+        <div class="h-64">
+            <canvas id="versionChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Score Gauge -->
+<div class="bg-white shadow rounded-lg p-6 chart-container mb-8" style="animation-delay: 0.7s">
+    <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+        <i class="fas fa-tachometer-alt text-green-600 mr-2"></i>
+        Security Score
+    </h3>
+    <div class="h-64 flex items-center justify-center">
+        <div class="relative w-48 h-48">
+            <canvas id="riskGauge"></canvas>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-gray-900" id="risk-score-display">100</div>
+                    <div class="text-sm text-gray-500">Security Score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions with Enhanced Features -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <a href="/projects" class="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow hover-lift">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <i class="fas fa-folder text-indigo-600 text-3xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-medium text-gray-900">Manage Projects</h3>
+                <p class="text-gray-500">Create and scan your projects</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="/version-comparison"
+        class="bg-gradient-to-br from-blue-500 to-indigo-600 p-6 rounded-lg shadow hover:shadow-md transition-all hover-lift text-white">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <i class="fas fa-code-branch text-white text-3xl animate-pulse"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-medium text-white">Version Comparison</h3>
+                <p class="text-blue-100">Track issues across versions</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="/document-scan"
+        class="bg-gradient-to-br from-purple-500 to-pink-600 p-6 rounded-lg shadow hover:shadow-md transition-all hover-lift text-white">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <i class="fas fa-file-search text-white text-3xl animate-bounce"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-medium text-white">Document Scan</h3>
+                <p class="text-purple-100">Instant security analysis</p>
+            </div>
+        </div>
+    </a>
+
+    <div onclick="showNewProjectModal()"
+        class="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow cursor-pointer hover-lift">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <i class="fas fa-plus text-green-600 text-3xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-medium text-gray-900">New Project</h3>
+                <p class="text-gray-500">Start a new security scan</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="bg-white shadow rounded-lg">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Recent Activity</h3>
+    </div>
+    <div class="p-6">
+        <div id="recent-activity">
+            <!-- Recent activity will be loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

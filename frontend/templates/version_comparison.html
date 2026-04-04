@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Version Comparison - SecureCode Guardian{% endblock %}
+
+{% block extra_css %}
+<style>
+    .comparison-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .comparison-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .issue-new {
+        background: linear-gradient(135deg, #fef5e7 0%, #fed7aa 100%);
+        border-left: 4px solid #f59e0b;
+    }
+
+    .issue-existing {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border-left: 4px solid #3b82f6;
+    }
+
+    .issue-resolved {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border-left: 4px solid #22c55e;
+    }
+
+    .trend-chart {
+        background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+    }
+
+    .version-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .pulse-dot {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">
+                    <i class="fas fa-code-branch text-indigo-600 mr-3"></i>
+                    Version Comparison
+                </h1>
+                <p class="text-gray-600 mt-2">Track security issues across project versions</p>
+            </div>
+            <div class="flex space-x-3">
+                <select id="project-select"
+                    class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">Select Project</option>
+                </select>
+                <button id="refresh-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md">
+                    <i class="fas fa-sync-alt mr-2"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="text-center py-12">
+        <i class="fas fa-spinner fa-spin text-4xl text-indigo-600 mb-4"></i>
+        <p class="text-gray-600">Loading project data...</p>
+    </div>
+
+    <!-- No Project Selected -->
+    <div id="no-project-state" class="hidden text-center py-12">
+        <i class="fas fa-folder-open text-4xl text-gray-400 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Select a Project</h3>
+        <p class="text-gray-600">Choose a project from the dropdown to view version comparisons</p>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="hidden">
+        <!-- Version Selector -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Compare Versions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Base Version</label>
+                    <select id="base-version-select"
+                        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Select base version</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Compare Version</label>
+                    <select id="compare-version-select"
+                        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Select compare version</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="compare-btn"
+                        class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-4 py-2 rounded-md font-semibold disabled:opacity-50"
+                        disabled>
+                        <i class="fas fa-balance-scale mr-2"></i>Compare
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Results -->
+        <div id="comparison-results" class="hidden">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="comparison-card rounded-xl p-6 animate-fade-in">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-orange-100 p-3 rounded-lg">
+                                <i class="fas fa-plus text-orange-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">New Issues</p>
+                            <p id="new-issues-count" class="text-2xl font-bold text-orange-600">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-card rounded-xl p-6 animate-fade-in" style="animation-delay: 0.1s">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i class="fas fa-equals text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Existing Issues</p>
+                            <p id="existing-issues-count" class="text-2xl font-bold text-blue-600">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-card rounded-xl p-6 animate-fade-in" style="animation-delay: 0.2s">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-check text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Resolved Issues</p>
+                            <p id="resolved-issues-count" class="text-2xl font-bold text-green-600">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issues Lists -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- New Issues -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-white">
+                            <i class="fas fa-plus mr-2"></i>New Issues
+                        </h3>
+                    </div>
+                    <div id="new-issues-list" class="p-6 max-h-96 overflow-y-auto">
+                        <!-- New issues will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Existing Issues -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-white">
+                            <i class="fas fa-equals mr-2"></i>Existing Issues
+                        </h3>
+                    </div>
+                    <div id="existing-issues-list" class="p-6 max-h-96 overflow-y-auto">
+                        <!-- Existing issues will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Resolved Issues -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-500 to-teal-500 px-6 py-4">
+                        <h3 class="text-lg font-semibold text-white">
+                            <i class="fas fa-check mr-2"></i>Resolved Issues
+                        </h3>
+                    </div>
+                    <div id="resolved-issues-list" class="p-6 max-h-96 overflow-y-auto">
+                        <!-- Resolved issues will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issue Trends Chart -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-6 trend-chart">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-chart-line text-indigo-600 mr-2"></i>
+                Issue Trends
+            </h3>
+            <div class="h-64">
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/version_comparison.js"></script>
+{% endblock %}

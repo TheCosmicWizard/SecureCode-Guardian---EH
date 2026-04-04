@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Quick Scan - SecureCode Guardian{% endblock %}
+
+{% block nav_actions %}
+<div class="flex items-center space-x-4">
+    <div class="text-sm text-gray-500">
+        <i class="fas fa-bolt mr-1"></i>
+        <span>Instant Analysis</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Quick Scan</h1>
+                <p class="text-gray-600 mt-1">Instantly analyze code snippets for security vulnerabilities</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm text-gray-500">
+                    <i class="fas fa-clock mr-1"></i>
+                    <span id="scan-time">~2-5 seconds</span>
+                </div>
+                <button onclick="clearEditor()"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm font-medium">
+                    <i class="fas fa-eraser mr-2"></i>Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Code Input Section -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-medium text-gray-900">Code Input</h3>
+                    <div class="flex items-center space-x-2">
+                        <select id="language-select"
+                            class="text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="auto">Auto-detect</option>
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="java">Java</option>
+                            <option value="php">PHP</option>
+                            <option value="csharp">C#</option>
+                            <option value="cpp">C++</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="ruby">Ruby</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <!-- File Upload Option -->
+                <div class="mb-4">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="toggleInputMode('paste')" id="paste-mode-btn"
+                            class="px-3 py-1 text-sm font-medium bg-indigo-100 text-indigo-700 rounded">
+                            <i class="fas fa-paste mr-1"></i>Paste Code
+                        </button>
+                        <button onclick="toggleInputMode('upload')" id="upload-mode-btn"
+                            class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700 rounded">
+                            <i class="fas fa-upload mr-1"></i>Upload File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Paste Mode -->
+                <div id="paste-mode" class="space-y-4">
+                    <div>
+                        <label for="filename-input" class="block text-sm font-medium text-gray-700 mb-2">Filename
+                            (optional)</label>
+                        <input type="text" id="filename-input"
+                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            placeholder="example.py">
+                    </div>
+                    <div>
+                        <label for="code-input" class="block text-sm font-medium text-gray-700 mb-2">Code
+                            Content</label>
+                        <div class="relative">
+                            <textarea id="code-input" rows="15"
+                                class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm custom-scrollbar"
+                                placeholder="Paste your code here...
+
+Example:
+API_KEY = 'sk_live_abcdef123456789'
+password = 'hardcoded_password'
+query = 'SELECT * FROM users WHERE id = ' + user_id"></textarea>
+                            <div class="absolute bottom-2 right-2 text-xs text-gray-400">
+                                <span id="char-count">0</span> characters
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Mode -->
+                <div id="upload-mode" class="hidden">
+                    <div class="file-upload-area border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                        <input type="file" id="quick-file-input"
+                            accept=".py,.js,.ts,.java,.php,.cs,.cpp,.go,.rs,.rb,.txt,.json,.xml,.yaml,.yml"
+                            class="hidden">
+                        <div id="quick-drop-content">
+                            <i class="fas fa-file-code text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-gray-600 mb-2">Drop a code file here or <button type="button"
+                                    onclick="document.getElementById('quick-file-input').click()"
+                                    class="text-indigo-600 hover:text-indigo-500">browse</button></p>
+                            <p class="text-xs text-gray-500">Supported: .py, .js, .ts, .java, .php, .cs, .cpp, .go, .rs,
+                                .rb, .txt, .json, .xml, .yaml, .yml (max 1MB)</p>
+                        </div>
+                        <div id="quick-file-info" class="hidden">
+                            <i class="fas fa-file-code text-3xl text-indigo-600 mb-2"></i>
+                            <p id="quick-file-name" class="text-sm font-medium text-gray-900"></p>
+                            <p id="quick-file-size" class="text-xs text-gray-500"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan Button -->
+                <div class="mt-6">
+                    <button onclick="performQuickScan()" id="scan-btn"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-search mr-2"></i>Scan Code
+                    </button>
+                </div>
+
+                <!-- Quick Examples -->
+                <div class="mt-4">
+                    <p class="text-sm font-medium text-gray-700 mb-2">Quick Examples:</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadExample('secrets')"
+                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">Secrets</button>
+                        <button onclick="loadExample('sql')"
+                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">SQL
+                            Injection</button>
+                        <button onclick="loadExample('xss')"
+                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">XSS</button>
+                        <button onclick="loadExample('crypto')"
+                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">Weak
+                            Crypto</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-medium text-gray-900">Scan Results</h3>
+                    <div id="scan-status" class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
+                        <span class="text-sm text-gray-500">Ready to scan</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <!-- Initial State -->
+                <div id="initial-state" class="text-center py-12">
+                    <div class="mx-auto h-16 w-16 text-gray-400 mb-4">
+                        <i class="fas fa-shield-alt text-4xl"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 mb-2">Ready to Scan</h4>
+                    <p class="text-gray-500">Enter your code and click "Scan Code" to analyze for security
+                        vulnerabilities</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="scanning-state" class="text-center py-12 hidden">
+                    <div class="spinner mx-auto mb-4"></div>
+                    <h4 class="text-lg font-medium text-gray-900 mb-2">Analyzing Code...</h4>
+                    <p class="text-gray-500">Scanning for security vulnerabilities</p>
+                    <div class="mt-4">
+                        <div class="progress-bar">
+                            <div id="scan-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div id="scan-results" class="hidden">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/quick_scan.js"></script>
+{% endblock %}

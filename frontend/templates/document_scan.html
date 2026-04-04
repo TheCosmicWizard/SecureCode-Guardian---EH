@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Document Scan - SecureCode Guardian{% endblock %}
+
+{% block extra_css %}
+<style>
+    .drag-drop-zone {
+        border: 2px dashed #cbd5e0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    }
+
+    .drag-drop-zone:hover {
+        border-color: #667eea;
+        background: linear-gradient(135deg, #ebf8ff 0%, #bee3f8 100%);
+        transform: translateY(-2px);
+    }
+
+    .drag-drop-zone.dragover {
+        border-color: #4299e1;
+        background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%);
+        box-shadow: 0 10px 25px rgba(66, 153, 225, 0.3);
+    }
+
+    .scan-result-card {
+        animation: slideInUp 0.5s ease-out;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .severity-critical {
+        background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+        color: #c53030;
+        border-left: 4px solid #e53e3e;
+    }
+
+    .severity-high {
+        background: linear-gradient(135deg, #feebc8 0%, #fbd38d 100%);
+        color: #c05621;
+        border-left: 4px solid #ed8936;
+    }
+
+    .severity-medium {
+        background: linear-gradient(135deg, #fefcbf 0%, #f6e05e 100%);
+        color: #975a16;
+        border-left: 4px solid #d69e2e;
+    }
+
+    .severity-low {
+        background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+        color: #276749;
+        border-left: 4px solid #38a169;
+    }
+
+    .pulse-animation {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .stats-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">
+            <i class="fas fa-file-search text-indigo-600 mr-3"></i>
+            Document Security Scanner
+        </h1>
+        <p class="text-gray-600 max-w-2xl mx-auto">
+            Upload documents, code files, or configuration files for instant security analysis.
+            Detect hardcoded secrets, vulnerabilities, and security misconfigurations.
+        </p>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+        <div class="max-w-2xl mx-auto">
+            <!-- Drag and Drop Zone -->
+            <div id="drop-zone" class="drag-drop-zone p-12 text-center cursor-pointer">
+                <div id="drop-content">
+                    <i class="fas fa-cloud-upload-alt text-6xl text-gray-400 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Drop your file here</h3>
+                    <p class="text-gray-500 mb-4">or click to browse</p>
+                    <div class="flex flex-wrap justify-center gap-2 text-xs text-gray-400">
+                        <span class="bg-gray-100 px-2 py-1 rounded">.py</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">.js</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">.json</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">.env</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">.txt</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded">+more</span>
+                    </div>
+                </div>
+                <input type="file" id="file-input" class="hidden"
+                    accept=".txt,.py,.js,.ts,.java,.cpp,.c,.h,.php,.rb,.go,.rs,.swift,.kt,.scala,.sh,.bat,.ps1,.sql,.json,.xml,.yaml,.yml,.html,.css,.scss,.less,.md,.env,.config,.ini">
+            </div>
+
+            <!-- File Info -->
+            <div id="file-info" class="hidden mt-6 p-4 bg-blue-50 rounded-lg">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-file text-blue-600 mr-3"></i>
+                        <div>
+                            <p id="file-name" class="font-medium text-gray-900"></p>
+                            <p id="file-size" class="text-sm text-gray-600"></p>
+                        </div>
+                    </div>
+                    <button id="remove-file" class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scan Button -->
+            <div class="mt-6 text-center">
+                <button id="scan-btn"
+                    class="gradient-bg text-white px-8 py-3 rounded-lg font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled>
+                    <i class="fas fa-search mr-2"></i>
+                    <span id="scan-btn-text">Select File to Scan</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden bg-white rounded-xl shadow-lg p-8 text-center">
+        <div class="pulse-animation">
+            <i class="fas fa-shield-alt text-6xl text-indigo-600 mb-4"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-2">Scanning Document...</h3>
+        <p class="text-gray-600">Analyzing for security vulnerabilities and sensitive data</p>
+        <div class="mt-4">
+            <div class="w-64 mx-auto bg-gray-200 rounded-full h-2">
+                <div id="progress-bar"
+                    class="bg-gradient-to-r from-indigo-600 to-purple-600 h-2 rounded-full transition-all duration-300"
+                    style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-section" class="hidden">
+        <!-- Summary Stats -->
+        <div id="summary-stats" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <!-- Stats will be populated here -->
+        </div>
+
+        <!-- Issues List -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
+                <h3 class="text-xl font-semibold text-white">
+                    <i class="fas fa-bug mr-2"></i>
+                    Security Issues Found
+                </h3>
+            </div>
+            <div id="issues-container" class="p-6">
+                <!-- Issues will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- No Issues State -->
+    <div id="no-issues-state" class="hidden bg-white rounded-xl shadow-lg p-12 text-center">
+        <i class="fas fa-shield-check text-6xl text-green-500 mb-4"></i>
+        <h3 class="text-2xl font-bold text-gray-900 mb-2">All Clear!</h3>
+        <p class="text-gray-600 mb-6">No security issues detected in your document.</p>
+        <button onclick="resetScan()"
+            class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold">
+            <i class="fas fa-plus mr-2"></i>
+            Scan Another File
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/document_scan.js"></script>
+{% endblock %}
