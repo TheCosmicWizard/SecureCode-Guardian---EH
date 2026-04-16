@@ -1,0 +1,31 @@
+# Development Dependencies for SecureCode Guardian
+
+# Testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-mock>=3.10.0
+pytest-flask>=1.2.0
+
+# Code Quality
+flake8>=5.0.0
+black>=22.0.0
+isort>=5.10.0
+mypy>=0.991
+
+# Development Tools
+pre-commit>=2.20.0
+watchdog>=2.1.0
+
+# Documentation
+sphinx>=5.0.0
+sphinx-rtd-theme>=1.0.0
+
+# Security Testing
+bandit>=1.7.0
+safety>=2.0.0
+
+# Performance Testing
+locust>=2.0.0
+
+# Database Tools
+sqlite-utils>=3.28.0

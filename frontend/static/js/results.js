@@ -9,17 +9,113 @@ class ResultsManager {
     }
 
     async init() {
-        // Get version ID from URL
+        console.log('ResultsManager initializing...');
+        
+        // Get version ID from URL - support both version_id and scan_id parameters
         const urlParams = new URLSearchParams(window.location.search);
         this.versionId = urlParams.get('version_id');
+        const scanId = urlParams.get('scan_id');
+        
+        console.log('Version ID from URL:', this.versionId);
+        console.log('Scan ID from URL:', scanId);
+        
+        // If we have scan_id but no version_id, try to get version_id from scan_id
+        if (!this.versionId && scanId) {
+            console.log('No version_id found, attempting to resolve from scan_id...');
+            try {
+                const response = await fetch(`/api/scan/${scanId}/version`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.data.version_id) {
+                        this.versionId = data.data.version_id;
+                        console.log('Resolved version_id from scan_id:', this.versionId);
+                        
+                        // Update URL to use version_id for consistency
+                        const newUrl = new URL(window.location);
+                        newUrl.searchParams.delete('scan_id');
+                        newUrl.searchParams.set('version_id', this.versionId);
+                        window.history.replaceState({}, '', newUrl);
+                    }
+                }
+            } catch (error) {
+                console.error('Error resolving version_id from scan_id:', error);
+            }
+        }
         
         if (!this.versionId) {
+            console.error('No version ID provided in URL');
             this.showError('No version ID provided');
             return;
         }
 
+        // Initialize modern search/filter component
+        try {
+            this.initializeSearchFilter();
+            console.log('Search filter initialized');
+        } catch (error) {
+            console.error('Error initializing search filter:', error);
+        }
+
         await this.loadResults();
         this.setupEventListeners();
+        
+        console.log('ResultsManager initialization complete');
+    }
+
+    initializeSearchFilter() {
+        // Initialize enhanced search and filter component
+        this.searchFilterManager = new SearchFilterManager('results-search-filter', {
+            placeholder: 'Search security issues...',
+            filters: [
+                { label: 'Critical', value: 'Critical', icon: 'fas fa-exclamation-triangle' },
+                { label: 'High', value: 'High', icon: 'fas fa-exclamation' },
+                { label: 'Medium', value: 'Medium', icon: 'fas fa-info-circle' },
+                { label: 'Low', value: 'Low', icon: 'fas fa-check-circle' },
+                { label: 'Secrets', value: 'secret', icon: 'fas fa-key' },
+                { label: 'Patterns', value: 'pattern', icon: 'fas fa-search' },
+                { label: 'Dependencies', value: 'dependency', icon: 'fas fa-cube' }
+            ],
+            onSearch: (searchTerm, filters) => {
+                this.applyModernFilters(searchTerm, filters);
+            },
+            onFilter: (filters, searchTerm) => {
+                this.applyModernFilters(searchTerm, filters);
+            }
+        });
+    }
+
+    applyModernFilters(searchTerm, filters) {
+        this.filteredResults = this.allResults.filter(result => {
+            // Search term filter
+            if (searchTerm && !result.description.toLowerCase().includes(searchTerm.toLowerCase()) &&
+                !result.file.toLowerCase().includes(searchTerm.toLowerCase())) {
+                return false;
+            }
+            
+            // Active filters
+            if (filters.length > 0) {
+                const matchesSeverity = filters.includes(result.severity);
+                const matchesType = filters.includes(result.type);
+                
+                if (!matchesSeverity && !matchesType) {
+                    return false;
+                }
+            }
+            
+            return true;
+        });
+        
+        this.renderResults();
+        
+        // Show filter notification
+        if (searchTerm || filters.length > 0) {
+            CommonUtils.showToast(
+                `Showing ${this.filteredResults.length} of ${this.allResults.length} results`,
+                'info',
+                2000,
+                'Filters Applied'
+            );
+        }
     }
 
     setupEventListeners() {
@@ -56,24 +152,32 @@ class ResultsManager {
 
     async loadResults() {
         try {
+            console.log('Loading results for version ID:', this.versionId);
             this.showLoading();
             
-            const data = await CommonUtils.apiCall(`/api/versions/${this.versionId}/results`);
+            const apiUrl = `/api/scan/api/versions/${this.versionId}/results`;
+            console.log('Calling API:', apiUrl);
+            
+            const data = await CommonUtils.apiCall(apiUrl);
+            console.log('API response:', data);
             
             if (data.success) {
                 this.allResults = data.data.results || [];
                 this.filteredResults = [...this.allResults];
+                
+                console.log('Loaded results:', this.allResults.length, 'items');
                 
                 this.displayVersionInfo(data.data.version_info);
                 this.displayStatistics(data.data.statistics);
                 this.renderResults();
                 this.showMainContent();
             } else {
+                console.error('API returned error:', data.error);
                 this.showError(data.error || 'Failed to load results');
             }
         } catch (error) {
             console.error('Error loading results:', error);
-            this.showError('Failed to load scan results');
+            this.showError('Failed to load scan results: ' + error.message);
         }
     }
 
@@ -300,10 +404,17 @@ class ResultsManager {
     }
 
     async generateReport() {
+        const button = document.querySelector('button[onclick="generateReport()"]');
+        
         try {
-            CommonUtils.showNotification('Generating PDF report...', 'info');
+            // Use enhanced loading system
+            CommonUtils.setButtonLoading(button, true);
+            CommonUtils.showLoader('Generating PDF Report...', 'Creating comprehensive security analysis document');
             
-            const response = await fetch(`/api/versions/${this.versionId}/report`);
+            const response = await fetch(`/api/scan/api/versions/${this.versionId}/report`);
+            
+            CommonUtils.hideLoader();
+            CommonUtils.setButtonLoading(button, false);
             
             if (response.ok) {
                 const blob = await response.blob();
@@ -316,13 +427,15 @@ class ResultsManager {
                 window.URL.revokeObjectURL(url);
                 document.body.removeChild(a);
                 
-                CommonUtils.showNotification('Report downloaded successfully!', 'success');
+                CommonUtils.showToast('Report downloaded successfully!', 'success', 4000, 'Download Complete');
             } else {
                 throw new Error('Failed to generate report');
             }
         } catch (error) {
             console.error('Error generating report:', error);
-            CommonUtils.showNotification('Failed to generate report', 'error');
+            CommonUtils.hideLoader();
+            CommonUtils.setButtonLoading(button, false);
+            CommonUtils.showToast('Failed to generate report: ' + error.message, 'error', 5000, 'Generation Failed');
         }
     }
 
@@ -437,6 +550,14 @@ function clearFilters() {
 function generateReport() {
     if (window.resultsManager) {
         window.resultsManager.generateReport();
+    }
+}
+
+function viewResultsPage() {
+    // Refresh the current results page
+    if (window.resultsManager) {
+        window.resultsManager.loadResults();
+        CommonUtils.showNotification('Results refreshed', 'success', 1500);
     }
 }
 

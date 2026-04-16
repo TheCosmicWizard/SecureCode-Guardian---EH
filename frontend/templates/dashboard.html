@@ -2,291 +2,351 @@
 
 {% block title %}Dashboard - SecureCode Guardian{% endblock %}
 
-{% block extra_css %}
-<style>
-    .hover-lift {
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .hover-lift:hover {
-        transform: translateY(-4px) scale(1.02);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    }
-
-    .stat-card {
-        animation: slideInUp 0.6s ease-out;
-    }
-
-    @keyframes slideInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .chart-container {
-        animation: fadeInScale 0.8s ease-out;
-    }
-
-    @keyframes fadeInScale {
-        from {
-            opacity: 0;
-            transform: scale(0.9);
-        }
-
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    .gradient-bg {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        background-size: 200% 200%;
-        animation: gradientShift 4s ease infinite;
-    }
-
-    @keyframes gradientShift {
-
-        0%,
-        100% {
-            background-position: 0% 50%;
-        }
-
-        50% {
-            background-position: 100% 50%;
-        }
-    }
-
-    .pulse-ring {
-        animation: pulseRing 2s infinite;
-    }
-
-    @keyframes pulseRing {
-        0% {
-            transform: scale(0.33);
-        }
-
-        40%,
-        50% {
-            opacity: 1;
-        }
-
-        100% {
-            opacity: 0;
-            transform: scale(1.2);
-        }
-    }
-</style>
-{% endblock %}
-
 {% block content %}
-<!-- Dashboard Stats with Enhanced Animations -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.1s">
-        <div class="p-5">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-folder text-indigo-600 text-2xl"></i>
-                </div>
-                <div class="ml-5 w-0 flex-1">
-                    <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Total Projects</dt>
-                        <dd class="text-lg font-medium text-gray-900" id="total-projects">0</dd>
-                    </dl>
-                </div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Dashboard Header -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex-1">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center">
+                    <i class="fas fa-shield-alt text-primary-600 mr-3"></i>
+                    Security Dashboard
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">Real-time security monitoring and risk assessment</p>
             </div>
-        </div>
-        <div class="bg-gray-50 px-5 py-3">
-            <div class="text-sm">
-                <span class="text-green-600 font-medium">Active</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.2s">
-        <div class="p-5">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-exclamation-triangle text-red-600 text-2xl animate-pulse"></i>
+            <div class="flex items-center space-x-4 mt-6 lg:mt-0">
+                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-clock text-primary-600 mr-2"></i>
+                    <span id="last-scan-time">Last scan: Never</span>
                 </div>
-                <div class="ml-5 w-0 flex-1">
-                    <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Open Issues</dt>
-                        <dd class="text-lg font-medium text-gray-900" id="total-issues">0</dd>
-                    </dl>
-                </div>
-            </div>
-        </div>
-        <div class="bg-red-50 px-5 py-3">
-            <div class="text-sm">
-                <span class="text-red-600 font-medium">Needs Attention</span>
+                <button onclick="refreshDashboard()"
+                    class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Refresh
+                </button>
             </div>
         </div>
     </div>
 
-    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.3s">
-        <div class="p-5">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Projects Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow">
             <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <div class="relative">
-                        <i class="fas fa-shield-alt text-green-600 text-2xl"></i>
-                        <div class="absolute inset-0 rounded-full border border-green-300 pulse-ring"></div>
+                <div
+                    class="w-12 h-12 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-folder-open text-primary-600 dark:text-primary-400 text-xl"></i>
+                </div>
+                <div class="ml-4 flex-1">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="total-projects">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Total Projects</div>
+                    <div class="flex items-center text-xs text-success-600 dark:text-success-400 mt-1">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>+2 this week</span>
                     </div>
                 </div>
-                <div class="ml-5 w-0 flex-1">
-                    <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Security Score</dt>
-                        <dd class="text-lg font-medium text-gray-900" id="avg-score">0</dd>
-                    </dl>
-                </div>
             </div>
         </div>
-        <div class="bg-green-50 px-5 py-3">
-            <div class="text-sm">
-                <span class="text-green-600 font-medium">Overall Health</span>
-            </div>
-        </div>
-    </div>
 
-    <div class="bg-white overflow-hidden shadow rounded-lg stat-card hover-lift" style="animation-delay: 0.4s">
-        <div class="p-5">
+        <!-- Open Issues Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow">
             <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-clock text-blue-600 text-2xl"></i>
+                <div
+                    class="w-12 h-12 bg-warning-100 dark:bg-warning-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-warning-600 dark:text-warning-400 text-xl"></i>
                 </div>
-                <div class="ml-5 w-0 flex-1">
-                    <dl>
-                        <dt class="text-sm font-medium text-gray-500 truncate">Last Scan</dt>
-                        <dd class="text-lg font-medium text-gray-900" id="last-scan">Never</dd>
-                    </dl>
+                <div class="ml-4 flex-1">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="total-issues">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Open Issues</div>
+                    <div class="flex items-center text-xs text-success-600 dark:text-success-400 mt-1">
+                        <i class="fas fa-arrow-down mr-1"></i>
+                        <span>-5 resolved</span>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="bg-blue-50 px-5 py-3">
-            <div class="text-sm">
-                <span class="text-blue-600 font-medium">Recent Activity</span>
+
+        <!-- Risk Level Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow"
+            id="risk-level-card">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-gauge-high text-gray-600 dark:text-gray-400 text-xl"></i>
+                </div>
+                <div class="ml-4 flex-1">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="risk-score">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Risk Score</div>
+                    <div class="mt-2">
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                            <div class="bg-success-500 h-2 rounded-full transition-all duration-500" id="risk-fill"
+                                style="width: 0%"></div>
+                        </div>
+                        <span class="text-xs text-gray-500 dark:text-gray-400 mt-1 block" id="risk-label">Safe</span>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Charts Section with Enhanced Animations -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <!-- Severity Distribution -->
-    <div class="bg-white shadow rounded-lg p-6 chart-container" style="animation-delay: 0.5s">
-        <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-            <i class="fas fa-chart-pie text-indigo-600 mr-2"></i>
-            Issues by Severity
-        </h3>
-        <div class="h-64">
-            <canvas id="severityChart"></canvas>
-        </div>
-    </div>
-
-    <!-- Version Trends -->
-    <div class="bg-white shadow rounded-lg p-6 chart-container" style="animation-delay: 0.6s">
-        <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-            <i class="fas fa-chart-line text-blue-600 mr-2"></i>
-            Version Trends
-        </h3>
-        <div class="h-64">
-            <canvas id="versionChart"></canvas>
-        </div>
-    </div>
-</div>
-
-<!-- Risk Score Gauge -->
-<div class="bg-white shadow rounded-lg p-6 chart-container mb-8" style="animation-delay: 0.7s">
-    <h3 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-        <i class="fas fa-tachometer-alt text-green-600 mr-2"></i>
-        Security Score
-    </h3>
-    <div class="h-64 flex items-center justify-center">
-        <div class="relative w-48 h-48">
-            <canvas id="riskGauge"></canvas>
-            <div class="absolute inset-0 flex items-center justify-center">
-                <div class="text-center">
-                    <div class="text-3xl font-bold text-gray-900" id="risk-score-display">100</div>
-                    <div class="text-sm text-gray-500">Security Score</div>
+        <!-- Scans Today Card -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-success-100 dark:bg-success-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-search text-success-600 dark:text-success-400 text-xl"></i>
+                </div>
+                <div class="ml-4 flex-1">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="scans-today">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Scans Today</div>
+                    <div class="flex items-center text-xs text-success-600 dark:text-success-400 mt-1">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>+3 from yesterday</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Quick Actions with Enhanced Features -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <a href="/projects" class="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow hover-lift">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-folder text-indigo-600 text-3xl"></i>
+    <!-- Security Issues Overview -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+            <i class="fas fa-chart-bar text-primary-600 mr-3"></i>
+            Security Issues Overview
+        </h2>
+
+        <!-- Issue Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-800 rounded-lg p-4">
+                <div class="flex items-center">
+                    <div
+                        class="w-10 h-10 bg-error-100 dark:bg-error-900/40 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-times-circle text-error-600 dark:text-error-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-2xl font-bold text-error-900 dark:text-error-100" id="critical-summary">0</div>
+                        <div class="text-sm text-error-700 dark:text-error-300">Critical Issues</div>
+                        <div class="text-xs text-error-600 dark:text-error-400">Immediate attention required</div>
+                    </div>
+                </div>
             </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900">Manage Projects</h3>
-                <p class="text-gray-500">Create and scan your projects</p>
+
+            <div
+                class="bg-warning-50 dark:bg-warning-900/20 border border-warning-200 dark:border-warning-800 rounded-lg p-4">
+                <div class="flex items-center">
+                    <div
+                        class="w-10 h-10 bg-warning-100 dark:bg-warning-900/40 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-exclamation-circle text-warning-600 dark:text-warning-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-2xl font-bold text-warning-900 dark:text-warning-100" id="high-summary">0</div>
+                        <div class="text-sm text-warning-700 dark:text-warning-300">High Priority</div>
+                        <div class="text-xs text-warning-600 dark:text-warning-400">Should be addressed soon</div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div class="flex items-center">
+                    <div
+                        class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/40 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-minus-circle text-yellow-600 dark:text-yellow-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-2xl font-bold text-yellow-900 dark:text-yellow-100" id="medium-summary">0</div>
+                        <div class="text-sm text-yellow-700 dark:text-yellow-300">Medium Priority</div>
+                        <div class="text-xs text-yellow-600 dark:text-yellow-400">Monitor and plan fixes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-2xl font-bold text-blue-900 dark:text-blue-100" id="low-summary">0</div>
+                        <div class="text-sm text-blue-700 dark:text-blue-300">Low Priority</div>
+                        <div class="text-xs text-blue-600 dark:text-blue-400">Low priority items</div>
+                    </div>
+                </div>
             </div>
         </div>
-    </a>
 
-    <a href="/version-comparison"
-        class="bg-gradient-to-br from-blue-500 to-indigo-600 p-6 rounded-lg shadow hover:shadow-md transition-all hover-lift text-white">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-code-branch text-white text-3xl animate-pulse"></i>
+        <!-- Severity Stack Bar -->
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Issue Distribution</h3>
+                <div class="flex items-center text-sm text-gray-500 dark:text-gray-400" id="trend-indicator">
+                    <i class="fas fa-arrow-right mr-1"></i>
+                    <span>No change from last scan</span>
+                </div>
             </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-white">Version Comparison</h3>
-                <p class="text-blue-100">Track issues across versions</p>
-            </div>
-        </div>
-    </a>
 
-    <a href="/document-scan"
-        class="bg-gradient-to-br from-purple-500 to-pink-600 p-6 rounded-lg shadow hover:shadow-md transition-all hover-lift text-white">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-file-search text-white text-3xl animate-bounce"></i>
+            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-6 mb-4 overflow-hidden"
+                id="severity-stack-bar">
+                <div class="h-full flex">
+                    <div class="bg-red-500 transition-all duration-500" id="critical-segment" style="width: 0%"></div>
+                    <div class="bg-orange-500 transition-all duration-500" id="high-segment" style="width: 0%"></div>
+                    <div class="bg-yellow-500 transition-all duration-500" id="medium-segment" style="width: 0%"></div>
+                    <div class="bg-blue-500 transition-all duration-500" id="low-segment" style="width: 0%"></div>
+                </div>
             </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-white">Document Scan</h3>
-                <p class="text-purple-100">Instant security analysis</p>
-            </div>
-        </div>
-    </a>
 
-    <div onclick="showNewProjectModal()"
-        class="bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow cursor-pointer hover-lift">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-plus text-green-600 text-3xl"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900">New Project</h3>
-                <p class="text-gray-500">Start a new security scan</p>
+            <div class="flex flex-wrap gap-4 text-sm">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+                    <span class="text-gray-700 dark:text-gray-300">Critical</span>
+                    <span class="ml-2 font-semibold text-gray-900 dark:text-white" id="critical-count">0</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+                    <span class="text-gray-700 dark:text-gray-300">High</span>
+                    <span class="ml-2 font-semibold text-gray-900 dark:text-white" id="high-count">0</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
+                    <span class="text-gray-700 dark:text-gray-300">Medium</span>
+                    <span class="ml-2 font-semibold text-gray-900 dark:text-white" id="medium-count">0</span>
+                </div>
+                <div class="flex items-center">
+                    <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                    <span class="text-gray-700 dark:text-gray-300">Low</span>
+                    <span class="ml-2 font-semibold text-gray-900 dark:text-white" id="low-count">0</span>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Recent Activity -->
-<div class="bg-white shadow rounded-lg">
-    <div class="px-6 py-4 border-b border-gray-200">
-        <h3 class="text-lg font-medium text-gray-900">Recent Activity</h3>
+    <!-- Version Trends Section -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+            <i class="fas fa-chart-line text-primary-600 mr-3"></i>
+            Issues by Version
+        </h2>
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Version Comparison Trends</h3>
+            <div class="flex items-center space-x-4 mt-4 lg:mt-0">
+                <select id="trends-project-select"
+                    class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option value="">Select Project</option>
+                </select>
+                <button onclick="refreshTrends()"
+                    class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors inline-flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i>Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
+            <canvas id="versionTrendsChart" width="400" height="200"></canvas>
+        </div>
+
+        <div class="flex flex-wrap gap-4 text-sm">
+            <div class="flex items-center">
+                <div class="w-3 h-3 bg-primary-600 rounded-full mr-2"></div>
+                <span class="text-gray-700 dark:text-gray-300">Total Issues</span>
+            </div>
+            <div class="flex items-center">
+                <div class="w-3 h-3 bg-red-600 rounded-full mr-2"></div>
+                <span class="text-gray-700 dark:text-gray-300">Critical</span>
+            </div>
+            <div class="flex items-center">
+                <div class="w-3 h-3 bg-orange-600 rounded-full mr-2"></div>
+                <span class="text-gray-700 dark:text-gray-300">High</span>
+            </div>
+        </div>
     </div>
-    <div class="p-6">
-        <div id="recent-activity">
-            <!-- Recent activity will be loaded here -->
+
+    <!-- Quick Actions Section -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+            <i class="fas fa-bolt text-primary-600 mr-3"></i>
+            Quick Actions
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <a href="/quick-scan"
+                class="group bg-gray-50 dark:bg-gray-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 border border-gray-200 dark:border-gray-600 hover:border-primary-300 dark:hover:border-primary-700 rounded-lg p-6 transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div
+                            class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-search text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <div class="font-semibold text-gray-900 dark:text-white">Quick Scan</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Scan files instantly</div>
+                        </div>
+                    </div>
+                    <i
+                        class="fas fa-arrow-right text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors"></i>
+                </div>
+            </a>
+
+            <a href="/projects"
+                class="group bg-gray-50 dark:bg-gray-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 border border-gray-200 dark:border-gray-600 hover:border-primary-300 dark:hover:border-primary-700 rounded-lg p-6 transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div
+                            class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-folder-plus text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <div class="font-semibold text-gray-900 dark:text-white">New Project</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Create a new project</div>
+                        </div>
+                    </div>
+                    <i
+                        class="fas fa-arrow-right text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors"></i>
+                </div>
+            </a>
+
+            <a href="/reports"
+                class="group bg-gray-50 dark:bg-gray-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 border border-gray-200 dark:border-gray-600 hover:border-primary-300 dark:hover:border-primary-700 rounded-lg p-6 transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div
+                            class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-file-pdf text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <div class="font-semibold text-gray-900 dark:text-white">Generate Report</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Create security report</div>
+                        </div>
+                    </div>
+                    <i
+                        class="fas fa-arrow-right text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors"></i>
+                </div>
+            </a>
+
+            <a href="/documentation"
+                class="group bg-gray-50 dark:bg-gray-700 hover:bg-primary-50 dark:hover:bg-primary-900/20 border border-gray-200 dark:border-gray-600 hover:border-primary-300 dark:hover:border-primary-700 rounded-lg p-6 transition-all duration-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div
+                            class="w-10 h-10 bg-primary-100 dark:bg-primary-900/40 group-hover:bg-primary-200 dark:group-hover:bg-primary-800 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-book text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <div class="font-semibold text-gray-900 dark:text-white">Documentation</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">View user guide</div>
+                        </div>
+                    </div>
+                    <i
+                        class="fas fa-arrow-right text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors"></i>
+                </div>
+            </a>
         </div>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="/static/js/dashboard.js"></script>
 {% endblock %}

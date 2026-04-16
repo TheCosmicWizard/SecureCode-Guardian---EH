@@ -3,154 +3,315 @@
 {% block title %}Projects - SecureCode Guardian{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- Page Header -->
-    <div class="bg-white shadow rounded-lg p-6">
-        <div class="flex items-center justify-between">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Projects</h1>
-                <p class="text-gray-600 mt-1">Manage and scan your software projects for security vulnerabilities</p>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center">
+                    <i class="fas fa-folder text-primary-600 mr-3"></i>
+                    Projects
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">Manage and scan your software projects for security
+                    vulnerabilities</p>
             </div>
-            <div class="flex space-x-3">
+            <div class="mt-6 lg:mt-0 flex items-center space-x-4">
+                <!-- View Toggle -->
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-1 flex">
+                    <button
+                        class="px-3 py-2 rounded-md text-sm font-medium transition-colors bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm"
+                        data-view="grid" onclick="switchView('grid')">
+                        <i class="fas fa-th mr-2"></i>Grid
+                    </button>
+                    <button
+                        class="px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                        data-view="list" onclick="switchView('list')">
+                        <i class="fas fa-list mr-2"></i>List
+                    </button>
+                </div>
                 <button onclick="refreshProjects()"
-                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm font-medium">
+                    class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
                     <i class="fas fa-sync-alt mr-2"></i>Refresh
                 </button>
                 <button onclick="showNewProjectModal()"
-                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                    class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
                     <i class="fas fa-plus mr-2"></i>New Project
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Projects Grid -->
-    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Projects will be loaded here -->
+    <!-- Statistics Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-folder-open text-primary-600 dark:text-primary-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="total-projects">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Total Projects</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-success-100 dark:bg-success-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-check-circle text-success-600 dark:text-success-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="active-projects">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Active Projects</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-warning-100 dark:bg-warning-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-search text-warning-600 dark:text-warning-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="total-scans">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Total Scans</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-gray-600 dark:text-gray-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="recent-activity">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Recent Activity</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Controls -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+            <div class="flex-1 max-w-md">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                    <input type="text" id="project-search" placeholder="Search projects..."
+                        class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <select id="project-filter"
+                    class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Projects</option>
+                    <option value="active">Active</option>
+                    <option value="archived">Archived</option>
+                </select>
+                <select id="sort-filter"
+                    class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option value="name">Sort by Name</option>
+                    <option value="created">Sort by Date</option>
+                    <option value="scans">Sort by Scans</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Display -->
+    <div class="projects-content">
+        <!-- Grid View -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 active">
+            <!-- Projects will be loaded here -->
+        </div>
+
+        <!-- List View -->
+        <div id="projects-list" class="hidden">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div
+                    class="grid grid-cols-12 gap-4 p-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <div class="col-span-4">Project Name</div>
+                    <div class="col-span-2">Version</div>
+                    <div class="col-span-2">Scans</div>
+                    <div class="col-span-2">Last Scan</div>
+                    <div class="col-span-2">Actions</div>
+                </div>
+                <div id="projects-list-body">
+                    <!-- List items will be loaded here -->
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="text-center py-12 hidden">
-        <div class="mx-auto h-24 w-24 text-gray-400">
-            <i class="fas fa-folder-open text-6xl"></i>
+    <div id="empty-state" class="hidden text-center py-12">
+        <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-folder-open text-gray-400 dark:text-gray-500 text-2xl"></i>
         </div>
-        <h3 class="mt-4 text-lg font-medium text-gray-900">No projects yet</h3>
-        <p class="mt-2 text-gray-500">Get started by creating your first project</p>
-        <div class="mt-6">
-            <button onclick="showNewProjectModal()"
-                class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium">
-                <i class="fas fa-plus mr-2"></i>Create Project
-            </button>
-        </div>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No projects yet</h3>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">Get started by creating your first project to begin security
+            scanning</p>
+        <button onclick="showNewProjectModal()"
+            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center">
+            <i class="fas fa-plus mr-2"></i>Create Your First Project
+        </button>
     </div>
 
     <!-- Loading State -->
     <div id="loading-state" class="text-center py-12">
-        <div class="spinner mx-auto mb-4"></div>
-        <p class="text-gray-500">Loading projects...</p>
+        <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-spinner fa-spin text-gray-400 dark:text-gray-500 text-2xl"></i>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Loading projects...</h3>
+        <p class="text-gray-500 dark:text-gray-400">Please wait while we fetch your projects</p>
     </div>
 </div>
 
-<!-- Upload Modal -->
-<div id="upload-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-    <div class="relative top-10 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
-        <div class="mt-3">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Upload Project Version</h3>
-            <form id="upload-form" enctype="multipart/form-data">
-                <input type="hidden" id="upload-project-id">
-
-                <!-- Version Input -->
-                <div class="mb-4">
-                    <label for="version-name" class="block text-sm font-medium text-gray-700 mb-2">Version *</label>
-                    <input type="text" id="version-name" required
-                        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                        placeholder="1.0.0" maxlength="50" pattern="[a-zA-Z0-9\.\-_]+">
-                    <div class="text-red-500 text-sm mt-1 hidden" id="version-error"></div>
-                    <div class="text-gray-500 text-xs mt-1">Use semantic versioning (e.g., 1.0.0) or custom format</div>
-                </div>
-
-                <!-- File Upload Area -->
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Project File</label>
-                    <div id="drop-zone"
-                        class="file-upload-area border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-indigo-500 transition-colors">
-                        <input type="file" id="project-file" required accept=".zip,.tar,.tar.gz,.tgz" class="hidden">
-                        <div id="drop-zone-content">
-                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
-                            <p class="text-gray-600">Drop your project file here or <button type="button"
-                                    onclick="document.getElementById('project-file').click()"
-                                    class="text-indigo-600 hover:text-indigo-500">browse</button></p>
-                            <p class="text-xs text-gray-500 mt-1">Supported: ZIP, TAR, TAR.GZ files (max 50MB)</p>
-                        </div>
-                        <div id="file-info" class="hidden">
-                            <i class="fas fa-file-archive text-2xl text-indigo-600 mb-2"></i>
-                            <p id="file-name" class="text-sm font-medium text-gray-900"></p>
-                            <p id="file-size" class="text-xs text-gray-500"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scan Options -->
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Scan Options</label>
-                    <div class="space-y-2">
-                        <label class="flex items-center">
-                            <input type="checkbox" id="parallel-scan" checked
-                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                            <span class="ml-2 text-sm text-gray-700">Enable parallel scanning (faster)</span>
-                        </label>
-                        <label class="flex items-center">
-                            <input type="checkbox" id="deep-scan"
-                                class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
-                            <span class="ml-2 text-sm text-gray-700">Deep scan (more thorough, slower)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="hideUploadModal()"
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Cancel</button>
-                    <button type="submit" id="upload-btn"
-                        class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">
-                        <i class="fas fa-upload mr-2"></i>Upload & Scan
+<!-- New Project Modal -->
+<div id="new-project-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-md w-full">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Create New Project</h3>
+                    <button onclick="hideNewProjectModal()"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times text-lg"></i>
                     </button>
                 </div>
-            </form>
-
-            <!-- Progress Section -->
-            <div id="upload-progress" class="mt-4 hidden">
-                <div class="mb-2">
-                    <div class="flex justify-between text-sm">
-                        <span id="progress-label">Uploading...</span>
-                        <span id="progress-percent">0%</span>
+                <form id="new-project-form">
+                    <div class="mb-4">
+                        <label for="project-name"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Project Name</label>
+                        <input type="text" id="project-name" name="name" required placeholder="Enter project name"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
                     </div>
-                    <div class="progress-bar">
-                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                    <div class="mb-6">
+                        <label for="project-description"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                        <textarea id="project-description" name="description" placeholder="Enter project description"
+                            rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"></textarea>
                     </div>
-                </div>
-                <div class="text-xs text-gray-500">
-                    <div id="progress-details">Preparing upload...</div>
-                    <div id="progress-stats" class="mt-1"></div>
-                </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideNewProjectModal()"
+                            class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors">Cancel</button>
+                        <button type="submit"
+                            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">Create
+                            Project</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Project Details Modal -->
-<div id="project-details-modal"
-    class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-    <div class="relative top-10 mx-auto p-5 border w-full max-w-4xl shadow-lg rounded-md bg-white">
-        <div class="mt-3">
-            <div class="flex justify-between items-center mb-4">
-                <h3 id="project-details-title" class="text-lg font-medium text-gray-900">Project Details</h3>
-                <button onclick="hideProjectDetailsModal()" class="text-gray-400 hover:text-gray-600">
-                    <i class="fas fa-times text-xl"></i>
-                </button>
-            </div>
-            <div id="project-details-content">
-                <!-- Project details will be loaded here -->
+<!-- Project Scan Modal -->
+<div id="project-scan-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-lg w-full">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                        <i class="fas fa-search text-primary-600 mr-3"></i>
+                        Scan Project
+                    </h3>
+                    <button onclick="hideScanModal()"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="mb-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="flex items-center">
+                        <div
+                            class="w-10 h-10 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-folder text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900 dark:text-white" id="scan-project-name">Project Name
+                            </div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Upload a new version to scan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="project-scan-form" enctype="multipart/form-data">
+                    <input type="hidden" id="scan-project-id" name="project_id">
+
+                    <div class="mb-4">
+                        <label for="scan-version"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Version Number <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="scan-version" name="version" required placeholder="e.g., 1.0.1, v2.3.0"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="scan-file" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Project File (ZIP) <span class="text-red-500">*</span>
+                        </label>
+                        <div
+                            class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
+                            <input type="file" id="scan-file" name="file" accept=".zip" required class="hidden">
+                            <div id="file-drop-zone" onclick="document.getElementById('scan-file').click()"
+                                class="cursor-pointer">
+                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 dark:text-gray-500 mb-2"></i>
+                                <p class="text-gray-600 dark:text-gray-400 mb-1">Click to select ZIP file</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-500">Maximum file size: 100MB</p>
+                            </div>
+                            <div id="file-selected" class="hidden">
+                                <i class="fas fa-file-archive text-3xl text-primary-600 mb-2"></i>
+                                <p class="text-gray-900 dark:text-white font-medium" id="selected-file-name"></p>
+                                <p class="text-sm text-gray-500 dark:text-gray-400" id="selected-file-size"></p>
+                                <button type="button" onclick="clearSelectedFile()"
+                                    class="mt-2 text-sm text-red-600 hover:text-red-700">
+                                    <i class="fas fa-times mr-1"></i>Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Scan
+                            Options</label>
+                        <div class="space-y-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="parallel-scan" name="parallel_scan"
+                                    class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                    Parallel Scan <span class="text-gray-500">(Faster processing)</span>
+                                </span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="deep-scan" name="deep_scan"
+                                    class="rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                    Deep Scan <span class="text-gray-500">(More thorough analysis)</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideScanModal()"
+                            class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" id="scan-submit-btn"
+                            class="bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center">
+                            <i class="fas fa-search mr-2"></i>
+                            <span id="scan-submit-text">Start Scan</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -158,5 +319,470 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/projects.js"></script>
+<script>
+    let allProjects = [];
+    let currentView = 'grid';
+
+    // Initialize projects page
+    document.addEventListener('DOMContentLoaded', function () {
+        loadProjects();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        // Setup search functionality with debounce
+        const searchInput = document.getElementById('project-search');
+        if (searchInput) {
+            let debounceTimer;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    filterProjects();
+                }, 300);
+            });
+        }
+
+        // Setup filter functionality
+        const filterSelect = document.getElementById('project-filter');
+        if (filterSelect) {
+            filterSelect.addEventListener('change', function () {
+                filterProjects();
+            });
+        }
+
+        // Setup sort functionality
+        const sortSelect = document.getElementById('sort-filter');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function () {
+                sortProjects();
+            });
+        }
+
+        // Setup new project form
+        const newProjectForm = document.getElementById('new-project-form');
+        if (newProjectForm) {
+            newProjectForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                createNewProject();
+            });
+        }
+
+        // Setup project scan form
+        const projectScanForm = document.getElementById('project-scan-form');
+        if (projectScanForm) {
+            projectScanForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                submitProjectScan();
+            });
+        }
+
+        // Setup file input change handler
+        const scanFileInput = document.getElementById('scan-file');
+        if (scanFileInput) {
+            scanFileInput.addEventListener('change', function (e) {
+                handleFileSelection(e.target.files[0]);
+            });
+        }
+    }
+
+    // Elite View Toggle Function
+    function switchView(view) {
+        currentView = view;
+
+        // Update toggle buttons
+        document.querySelectorAll('[data-view]').forEach(btn => {
+            if (btn.getAttribute('data-view') === view) {
+                btn.className = 'px-3 py-2 rounded-md text-sm font-medium transition-colors bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm';
+            } else {
+                btn.className = 'px-3 py-2 rounded-md text-sm font-medium transition-colors text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white';
+            }
+        });
+
+        // Update view containers
+        const gridView = document.getElementById('projects-grid');
+        const listView = document.getElementById('projects-list');
+
+        if (view === 'grid') {
+            gridView.classList.remove('hidden');
+            listView.classList.add('hidden');
+        } else {
+            gridView.classList.add('hidden');
+            listView.classList.remove('hidden');
+        }
+
+        // Re-display projects in new view
+        displayProjects(allProjects);
+    }
+
+    function loadProjects() {
+        const loadingState = document.getElementById('loading-state');
+        const emptyState = document.getElementById('empty-state');
+        const projectsContent = document.querySelector('.projects-content');
+
+        // Show loading state
+        loadingState.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        projectsContent.style.display = 'none';
+
+        fetch('/api/projects')
+            .then(response => response.json())
+            .then(data => {
+                loadingState.classList.add('hidden');
+
+                if (data.success && data.data && data.data.length > 0) {
+                    allProjects = data.data;
+                    displayProjects(allProjects);
+                    updateStats(allProjects);
+                    projectsContent.style.display = 'block';
+                } else {
+                    emptyState.classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading projects:', error);
+                loadingState.classList.add('hidden');
+                showToast('Error loading projects', 'error');
+            });
+    }
+
+    function displayProjects(projects) {
+        if (!projects || projects.length === 0) {
+            document.getElementById('empty-state').classList.remove('hidden');
+            return;
+        }
+
+        if (currentView === 'grid') {
+            displayGridView(projects);
+        } else {
+            displayListView(projects);
+        }
+    }
+
+    // Elite Grid View Display
+    function displayGridView(projects) {
+        const projectsGrid = document.getElementById('projects-grid');
+
+        projectsGrid.innerHTML = projects.map(project => `
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-folder text-primary-600 dark:text-primary-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${escapeHtml(project.name)}</h3>
+                            <div class="text-sm text-gray-500 dark:text-gray-400 flex items-center mt-1">
+                                <i class="fas fa-calendar mr-1"></i>
+                                ${new Date(project.created_at).toLocaleDateString()}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                    ${escapeHtml(project.description || 'No description provided')}
+                </p>
+                
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                        <span class="flex items-center">
+                            <i class="fas fa-code-branch mr-1"></i>
+                            ${project.version_count || 0} scans
+                        </span>
+                        <span class="flex items-center">
+                            <i class="fas fa-bug mr-1"></i>
+                            ${project.issue_count || 0} issues
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${project.status === 'active' ? 'bg-success-100 dark:bg-success-900/20 text-success-800 dark:text-success-200' : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'}">
+                        ${project.status || 'Active'}
+                    </span>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="viewProject(${project.id})" class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="View Project">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="scanProject(${project.id}, '${escapeHtml(project.name)}')" class="p-2 text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" title="Scan Project">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button onclick="editProject(${project.id})" class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors opacity-50 cursor-not-allowed" title="Edit Project (Coming Soon)" disabled>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Elite List View Display
+    function displayListView(projects) {
+        const projectsListBody = document.getElementById('projects-list-body');
+
+        projectsListBody.innerHTML = projects.map(project => `
+            <div class="grid grid-cols-12 gap-4 p-4 border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <div class="col-span-4 flex items-center">
+                    <div class="w-8 h-8 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-folder text-primary-600 dark:text-primary-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium text-gray-900 dark:text-white">${escapeHtml(project.name)}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400 truncate">${escapeHtml(project.description || 'No description')}</div>
+                    </div>
+                </div>
+                <div class="col-span-2 flex items-center">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">${project.latest_version || '1.0.0'}</div>
+                </div>
+                <div class="col-span-2 flex items-center">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">${project.version_count || 0}</div>
+                </div>
+                <div class="col-span-2 flex items-center">
+                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                        ${formatDate(project.last_scan || project.created_at)}
+                    </div>
+                </div>
+                <div class="col-span-2 flex items-center space-x-2">
+                    <button onclick="viewProject(${project.id})" class="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors" title="View Project">
+                        <i class="fas fa-eye text-sm"></i>
+                    </button>
+                    <button onclick="scanProject(${project.id}, '${escapeHtml(project.name)}')" class="p-1.5 text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 rounded hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors" title="Scan Project">
+                        <i class="fas fa-search text-sm"></i>
+                    </button>
+                    <button onclick="editProject(${project.id})" class="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors opacity-50 cursor-not-allowed" title="Edit Project (Coming Soon)" disabled>
+                        <i class="fas fa-edit text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Helper function to format date
+    function formatDate(dateString) {
+        if (!dateString) return 'Never';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function updateStats(projects) {
+        const totalProjects = projects.length;
+        const activeProjects = projects.filter(p => p.status === 'active' || !p.status).length;
+        const totalScans = projects.reduce((sum, p) => sum + (p.version_count || 0), 0);
+        const recentActivity = projects.filter(p => p.last_scan).length;
+
+        document.getElementById('total-projects').textContent = totalProjects;
+        document.getElementById('active-projects').textContent = activeProjects;
+        document.getElementById('total-scans').textContent = totalScans;
+        document.getElementById('recent-activity').textContent = recentActivity;
+    }
+
+    function filterProjects() {
+        const searchTerm = document.getElementById('project-search').value.toLowerCase();
+        const statusFilter = document.getElementById('project-filter').value;
+
+        let filteredProjects = allProjects.filter(project => {
+            const matchesSearch = !searchTerm ||
+                project.name.toLowerCase().includes(searchTerm) ||
+                (project.description && project.description.toLowerCase().includes(searchTerm));
+
+            const matchesStatus = !statusFilter || project.status === statusFilter;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        displayProjects(filteredProjects);
+    }
+
+    function sortProjects() {
+        const sortBy = document.getElementById('sort-filter').value;
+
+        allProjects.sort((a, b) => {
+            switch (sortBy) {
+                case 'name':
+                    return a.name.localeCompare(b.name);
+                case 'created':
+                    return new Date(b.created_at) - new Date(a.created_at);
+                case 'scans':
+                    return (b.version_count || 0) - (a.version_count || 0);
+                default:
+                    return 0;
+            }
+        });
+
+        displayProjects(allProjects);
+    }
+
+    function refreshProjects() {
+        const button = event.target.closest('button');
+        const icon = button.querySelector('i');
+
+        icon.classList.add('fa-spin');
+        button.disabled = true;
+
+        setTimeout(() => {
+            loadProjects();
+            icon.classList.remove('fa-spin');
+            button.disabled = false;
+        }, 1000);
+    }
+
+    function showNewProjectModal() {
+        document.getElementById('new-project-modal').classList.remove('hidden');
+    }
+
+    function hideNewProjectModal() {
+        document.getElementById('new-project-modal').classList.add('hidden');
+        document.getElementById('new-project-form').reset();
+    }
+
+    function createNewProject() {
+        const formData = new FormData(document.getElementById('new-project-form'));
+        const projectData = {
+            name: formData.get('name'),
+            description: formData.get('description')
+        };
+
+        // Simulate project creation
+        showToast('Creating project...', 'info');
+
+        setTimeout(() => {
+            hideNewProjectModal();
+            showToast('Project created successfully!', 'success');
+            loadProjects();
+        }, 1500);
+    }
+
+    function viewProject(projectId) {
+        window.location.href = `/project/${projectId}`;
+    }
+
+    function scanProject(projectId, projectName) {
+        // Show the scan modal instead of redirecting
+        document.getElementById('scan-project-id').value = projectId;
+        document.getElementById('scan-project-name').textContent = projectName || `Project ${projectId}`;
+
+        // Reset form
+        document.getElementById('project-scan-form').reset();
+        document.getElementById('scan-project-id').value = projectId; // Reset clears this, so set it again
+        clearSelectedFile();
+
+        // Show modal
+        document.getElementById('project-scan-modal').classList.remove('hidden');
+    }
+
+    function editProject(projectId) {
+        showToast('Edit functionality is coming soon! This feature is currently under development.', 'info', 5000);
+    }
+
+    // Scan Modal Functions
+    function hideScanModal() {
+        document.getElementById('project-scan-modal').classList.add('hidden');
+        document.getElementById('project-scan-form').reset();
+        clearSelectedFile();
+    }
+
+    function handleFileSelection(file) {
+        if (!file) return;
+
+        // Validate file type
+        if (!file.name.toLowerCase().endsWith('.zip')) {
+            showToast('Please select a ZIP file', 'error');
+            document.getElementById('scan-file').value = '';
+            return;
+        }
+
+        // Validate file size (100MB limit)
+        const maxSize = 100 * 1024 * 1024; // 100MB
+        if (file.size > maxSize) {
+            showToast('File size must be less than 100MB', 'error');
+            document.getElementById('scan-file').value = '';
+            return;
+        }
+
+        // Show selected file info
+        document.getElementById('file-drop-zone').classList.add('hidden');
+        document.getElementById('file-selected').classList.remove('hidden');
+        document.getElementById('selected-file-name').textContent = file.name;
+        document.getElementById('selected-file-size').textContent = formatFileSize(file.size);
+    }
+
+    function clearSelectedFile() {
+        document.getElementById('scan-file').value = '';
+        document.getElementById('file-drop-zone').classList.remove('hidden');
+        document.getElementById('file-selected').classList.add('hidden');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function submitProjectScan() {
+        const form = document.getElementById('project-scan-form');
+        const formData = new FormData(form);
+        const submitBtn = document.getElementById('scan-submit-btn');
+        const submitText = document.getElementById('scan-submit-text');
+
+        // Validate required fields
+        const projectId = formData.get('project_id');
+        const version = formData.get('version');
+        const file = formData.get('file');
+
+        if (!projectId || !version || !file || file.size === 0) {
+            showToast('Please fill in all required fields and select a file', 'error');
+            return;
+        }
+
+        // Show loading state
+        submitBtn.disabled = true;
+        submitText.textContent = 'Uploading...';
+        submitBtn.querySelector('i').className = 'fas fa-spinner fa-spin mr-2';
+
+        // Submit the form
+        fetch('/upload-version', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Project scan started successfully!', 'success');
+                    hideScanModal();
+
+                    // Optionally redirect to results page
+                    if (data.data && data.data.scan_id) {
+                        setTimeout(() => {
+                            window.location.href = `/results?scan_id=${data.data.scan_id}`;
+                        }, 1500);
+                    }
+                } else {
+                    showToast(data.error || 'Failed to start scan', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Scan submission error:', error);
+                showToast('Error submitting scan. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitText.textContent = 'Start Scan';
+                submitBtn.querySelector('i').className = 'fas fa-search mr-2';
+            });
+    }
+</script>
 {% endblock %}

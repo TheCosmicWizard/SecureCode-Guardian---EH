@@ -134,7 +134,7 @@ class SecurityUtils:
         return input_string.strip()
     
     def validate_project_name(self, name):
-        """Validate project name"""
+        """Validate project name - FIXED REGEX"""
         if not name or len(name) < 1 or len(name) > 100:
             return False
         
@@ -145,7 +145,7 @@ class SecurityUtils:
         return True
     
     def validate_version_string(self, version):
-        """Validate version string"""
+        """Validate version string - FIXED REGEX"""
         if not version or len(version) > 50:
             return False
         

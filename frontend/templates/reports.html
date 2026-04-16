@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - SecureCode Guardian{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Page Header -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center">
+                    <i class="fas fa-chart-bar text-primary-600 mr-3"></i>
+                    Security Reports
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">Generate and manage comprehensive security analysis reports
+                </p>
+            </div>
+            <div class="mt-6 lg:mt-0">
+                <button onclick="refreshReports()"
+                    class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-file-pdf text-primary-600 dark:text-primary-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="total-reports">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Total Reports</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-success-100 dark:bg-success-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar text-success-600 dark:text-success-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="recent-reports">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">This Month</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-warning-100 dark:bg-warning-900/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-warning-600 dark:text-warning-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="pending-reports">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Pending</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-folder text-gray-600 dark:text-gray-400 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="available-projects">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Projects</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects with Reports -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                <i class="fas fa-folder text-primary-600 dark:text-primary-400 mr-3"></i>
+                Projects & Reports
+            </h2>
+            <button onclick="loadProjects()"
+                class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Refresh
+            </button>
+        </div>
+
+        <div id="projects-list">
+            <!-- Projects will be loaded here -->
+            <div class="text-center py-12">
+                <div
+                    class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-spinner fa-spin text-gray-400 dark:text-gray-500 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Loading projects...</h3>
+                <p class="text-gray-500 dark:text-gray-400">Please wait while we fetch your projects</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Generation Instructions -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+            <i class="fas fa-info-circle text-primary-600 dark:text-primary-400 mr-3"></i>
+            How to Generate Reports
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h3 class="text-lg font-semibold text-primary-600 dark:text-primary-400 mb-4">Report Generation Process
+                </h3>
+                <ol class="space-y-4">
+                    <li class="flex items-start">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">1</span>
+                        <span class="text-gray-700 dark:text-gray-300">Select a project with completed scans</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">2</span>
+                        <span class="text-gray-700 dark:text-gray-300">Choose the version you want to report on</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">3</span>
+                        <span class="text-gray-700 dark:text-gray-300">Click "Generate Report" to create PDF</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">4</span>
+                        <span class="text-gray-700 dark:text-gray-300">Download the professional security report</span>
+                    </li>
+                </ol>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-success-600 dark:text-success-400 mb-4">Report Contents</h3>
+                <ul class="space-y-3">
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-success-600 dark:text-success-400 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Executive Summary with risk overview</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-success-600 dark:text-success-400 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Detailed security findings by severity</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-success-600 dark:text-success-400 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700 dark:text-gray-300">File-by-file vulnerability breakdown</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-success-600 dark:text-success-400 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Actionable security recommendations</span>
+                    </li>
+                    <li class="flex items-center">
+                        <i class="fas fa-check text-success-600 dark:text-success-400 mr-3 flex-shrink-0"></i>
+                        <span class="text-gray-700 dark:text-gray-300">Professional formatting for stakeholders</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Generation Modal -->
+<div id="report-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-md w-full">
+            <div class="p-6">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                    <i class="fas fa-file-pdf text-primary-600 dark:text-primary-400 mr-3"></i>
+                    Generate Security Report
+                </h3>
+                <div class="mb-6">
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generate a comprehensive PDF security
+                        report for the selected version.</p>
+                    <div id="report-details" class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <!-- Report details will be populated here -->
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="hideReportModal()"
+                        class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors">Cancel</button>
+                    <button type="button" onclick="generateReport()"
+                        class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                        <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedVersionId = null;
+
+    function showReportModal(versionId, projectName, version) {
+        selectedVersionId = versionId;
+
+        document.getElementById('report-details').innerHTML = `
+            <div class="space-y-2 text-sm">
+                <div class="text-gray-700 dark:text-gray-300"><strong>Project:</strong> ${projectName}</div>
+                <div class="text-gray-700 dark:text-gray-300"><strong>Version:</strong> ${version}</div>
+                <div class="text-gray-700 dark:text-gray-300"><strong>Report Type:</strong> Security Analysis PDF</div>
+            </div>
+        `;
+
+        document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function hideReportModal() {
+        document.getElementById('report-modal').classList.add('hidden');
+        selectedVersionId = null;
+    }
+
+    function generateReport() {
+        if (!selectedVersionId) {
+            showToast('No version selected', 'error');
+            return;
+        }
+
+        // Show loading state
+        const button = event.target;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+
+        // Generate report
+        window.location.href = `/api/reports/version/${selectedVersionId}`;
+
+        // Reset button after delay
+        setTimeout(() => {
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-file-pdf mr-2"></i>Generate Report';
+            hideReportModal();
+            showToast('Report generation started', 'success');
+        }, 2000);
+    }
+
+    function refreshReports() {
+        loadProjects();
+    }
+
+    function loadProjects() {
+        const projectsList = document.getElementById('projects-list');
+        projectsList.innerHTML = `
+            <div class="text-center py-12">
+                <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-spinner fa-spin text-gray-400 dark:text-gray-500 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Loading projects...</h3>
+                <p class="text-gray-500 dark:text-gray-400">Please wait while we fetch your projects</p>
+            </div>
+        `;
+
+        fetch('/api/projects')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data && data.data.length > 0) {
+                    displayProjects(data.data);
+                    updateSummaryStats(data.data);
+                } else {
+                    projectsList.innerHTML = `
+                        <div class="text-center py-12">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-folder-open text-gray-400 dark:text-gray-500 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No projects found</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mb-6">Create your first project to start generating reports</p>
+                            <a href="/projects" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center">
+                                <i class="fas fa-plus mr-2"></i>Create Project
+                            </a>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading projects:', error);
+                projectsList.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 bg-error-100 dark:bg-error-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-exclamation-triangle text-error-600 dark:text-error-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Error loading projects</h3>
+                        <p class="text-gray-500 dark:text-gray-400 mb-6">Please check your connection and try again</p>
+                        <button onclick="loadProjects()" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center">
+                            <i class="fas fa-refresh mr-2"></i>Retry
+                        </button>
+                    </div>
+                `;
+            });
+    }
+
+    function updateSummaryStats(projects) {
+        const totalProjects = projects.length;
+        const totalVersions = projects.reduce((sum, project) => sum + (project.version_count || 0), 0);
+
+        document.getElementById('total-reports').textContent = totalVersions;
+        document.getElementById('recent-reports').textContent = projects.filter(p => p.last_scan).length;
+        document.getElementById('pending-reports').textContent = '0';
+        document.getElementById('available-projects').textContent = totalProjects;
+    }
+
+    function displayProjects(projects) {
+        const projectsList = document.getElementById('projects-list');
+
+        projectsList.innerHTML = projects.map(project => `
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-md transition-shadow mb-4">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">${escapeHtml(project.name)}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">${escapeHtml(project.description || 'No description')}</p>
+                        <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
+                            <span class="flex items-center">
+                                <i class="fas fa-code-branch mr-1"></i>
+                                ${project.version_count || 0} versions
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-clock mr-1"></i>
+                                ${project.last_scan || 'No scans'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <button onclick="loadProjectVersions(${project.id}, '${escapeHtml(project.name)}')" 
+                            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center">
+                            <i class="fas fa-file-pdf mr-2"></i>View Reports
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/20 text-primary-800 dark:text-primary-200">
+                        ${project.version_count || 0} Versions Available
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadProjectVersions(projectId, projectName) {
+        // Show loading overlay
+        document.getElementById('loading-overlay').classList.remove('hidden');
+        document.getElementById('loading-text').textContent = 'Loading Versions...';
+        document.getElementById('loading-subtext').textContent = 'Fetching project versions for report generation';
+
+        fetch(`/api/projects/${projectId}/versions`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading-overlay').classList.add('hidden');
+                if (data.success && data.data && data.data.length > 0) {
+                    showVersionsModal(data.data, projectName);
+                } else {
+                    showToast('No versions found for this project', 'warning');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading-overlay').classList.add('hidden');
+                console.error('Error loading versions:', error);
+                showToast('Error loading project versions', 'error');
+            });
+    }
+
+    function showVersionsModal(versions, projectName) {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm overflow-y-auto h-full w-full z-50';
+        modal.innerHTML = `
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-4xl w-full">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
+                            <i class="fas fa-code-branch text-primary-600 dark:text-primary-400 mr-3"></i>
+                            Versions for ${escapeHtml(projectName)}
+                        </h3>
+                        <div class="max-h-96 overflow-y-auto">
+                            <div class="space-y-3">
+                                ${versions.map(version => `
+                                    <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                        <div class="flex-1">
+                                            <div class="font-semibold text-gray-900 dark:text-white">Version ${escapeHtml(version.version)}</div>
+                                            <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                                Scanned: ${version.created_at} | 
+                                                Status: ${version.scan_status} | 
+                                                Issues: ${version.issue_count || 0}
+                                            </div>
+                                        </div>
+                                        <button onclick="showReportModal(${version.id}, '${escapeHtml(projectName)}', '${escapeHtml(version.version)}'); document.body.removeChild(this.closest('.fixed'))" 
+                                            class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center ${version.scan_status !== 'completed' ? 'opacity-50 cursor-not-allowed' : ''}"
+                                            ${version.scan_status !== 'completed' ? 'disabled' : ''}>
+                                            <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="flex justify-end mt-6">
+                            <button onclick="document.body.removeChild(this.closest('.fixed'))" 
+                                class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Load projects on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        loadProjects();
+    });
+</script>
+{% endblock %}

@@ -16,87 +16,111 @@ class VersionComparisonService:
         self.db_manager = db_manager
     
     def generate_issue_hash(self, file_path: str, issue_type: str, description: str, line_number: int = None) -> str:
-        """Generate unique hash for issue identification across versions"""
-        # Create a unique identifier based on file, type, and description
-        # Line number is optional as code might shift between versions
-        hash_input = f"{file_path}:{issue_type}:{description}"
-        if line_number:
-            hash_input += f":{line_number}"
+        """
+        Generate GitHub-style issue hash using file + issue_type + line_number
+        This ensures consistent tracking across versions
+        """
+        # Normalize file path (remove leading/trailing slashes, convert to lowercase)
+        normalized_path = file_path.strip('/\\').lower().replace('\\', '/')
         
-        return hashlib.sha256(hash_input.encode()).hexdigest()[:16]
+        # Create hash key using file + issue_type + line_number (GitHub-style)
+        hash_components = [
+            normalized_path,
+            issue_type.lower().strip(),
+            str(line_number or 0)  # Use 0 if no line number
+        ]
+        
+        hash_key = '|'.join(hash_components)
+        return hashlib.md5(hash_key.encode('utf-8')).hexdigest()
     
     def compare_versions(self, project_id: int, base_version_id: int, compare_version_id: int) -> Dict:
         """
-        Compare two versions and categorize issues as new, existing, or resolved
+        GitHub-style version comparison using file + issue_type + line_number matching
         
         Args:
             project_id: Project ID
-            base_version_id: Previous version ID
+            base_version_id: Previous version ID  
             compare_version_id: Current version ID
             
         Returns:
-            Dict with categorized issues
+            Dict with categorized issues (new, existing, resolved)
         """
         try:
             # Get issues from both versions
             base_issues = self._get_version_issues(base_version_id)
             compare_issues = self._get_version_issues(compare_version_id)
             
-            # Normalize and create comparison sets
-            base_normalized = {}
-            compare_normalized = {}
+            # Create GitHub-style issue maps using file + issue_type + line_number
+            base_issue_map = {}
+            compare_issue_map = {}
             
-            # Process base version issues
+            # Process base version issues with GitHub-style hashing
             for issue in base_issues:
-                key = self._normalize_issue_key(issue['file_path'], issue['issue_type'])
-                base_normalized[key] = issue
+                issue_hash = self.generate_issue_hash(
+                    issue['file_path'], 
+                    issue['issue_type'], 
+                    issue.get('description', ''),
+                    issue.get('line_number')
+                )
+                base_issue_map[issue_hash] = issue
             
-            # Process compare version issues
+            # Process compare version issues with GitHub-style hashing
             for issue in compare_issues:
-                key = self._normalize_issue_key(issue['file_path'], issue['issue_type'])
-                compare_normalized[key] = issue
+                issue_hash = self.generate_issue_hash(
+                    issue['file_path'], 
+                    issue['issue_type'], 
+                    issue.get('description', ''),
+                    issue.get('line_number')
+                )
+                compare_issue_map[issue_hash] = issue
             
-            # Create sets for comparison
-            base_keys = set(base_normalized.keys())
-            compare_keys = set(compare_normalized.keys())
+            # Create sets for GitHub-style comparison
+            base_hashes = set(base_issue_map.keys())
+            compare_hashes = set(compare_issue_map.keys())
             
-            # Categorize issues using set operations
-            new_keys = compare_keys - base_keys
-            existing_keys = compare_keys & base_keys
-            resolved_keys = base_keys - compare_keys
+            # Categorize issues using set operations (GitHub-style)
+            new_hashes = compare_hashes - base_hashes      # Issues not in previous version
+            existing_hashes = compare_hashes & base_hashes  # Issues present in both
+            resolved_hashes = base_hashes - compare_hashes  # Issues removed in new version
             
-            # Build result arrays
+            # Build result arrays with detailed issue information
             new_issues = []
             existing_issues = []
             resolved_issues = []
             
-            # New issues
-            for key in new_keys:
-                issue = compare_normalized[key].copy()
+            # New issues (✖ red)
+            for issue_hash in new_hashes:
+                issue = compare_issue_map[issue_hash].copy()
+                issue['status'] = 'new'
                 issue['issue_status'] = 'new'
+                issue['hash'] = issue_hash
                 issue['introduced_version_id'] = compare_version_id
                 new_issues.append(issue)
             
-            # Existing issues
-            for key in existing_keys:
-                issue = compare_normalized[key].copy()
+            # Existing issues (⚠ yellow)  
+            for issue_hash in existing_hashes:
+                issue = compare_issue_map[issue_hash].copy()
+                issue['status'] = 'existing'
                 issue['issue_status'] = 'existing'
-                # Keep original introduction version if available
-                base_issue = base_normalized[key]
+                issue['hash'] = issue_hash
+                # Keep original introduction info if available
+                base_issue = base_issue_map[issue_hash]
                 issue['first_seen'] = base_issue.get('created_at')
                 existing_issues.append(issue)
             
-            # Resolved issues
-            for key in resolved_keys:
-                issue = base_normalized[key].copy()
+            # Resolved issues (✔ green)
+            for issue_hash in resolved_hashes:
+                issue = base_issue_map[issue_hash].copy()
+                issue['status'] = 'resolved'
                 issue['issue_status'] = 'resolved'
+                issue['hash'] = issue_hash
                 issue['resolved_version_id'] = compare_version_id
                 resolved_issues.append(issue)
             
             # Update issue tracking
             self._update_issue_tracking(project_id, new_issues, existing_issues, resolved_issues, compare_version_id)
             
-            # Save comparison results
+            # Create comparison summary
             comparison_data = {
                 'new': new_issues,
                 'existing': existing_issues,
@@ -110,12 +134,14 @@ class VersionComparisonService:
                 }
             }
             
+            # Save comparison results
             self._save_comparison(project_id, base_version_id, compare_version_id, comparison_data)
             
             return comparison_data
             
         except Exception as e:
-            print(f"Error comparing versions: {e}")
+            import traceback
+            traceback.print_exc()
             return {
                 'new': [],
                 'existing': [],

@@ -22,7 +22,28 @@ class ScannerEngine:
         self.scan_progress = {}
         self.scan_lock = threading.Lock()
         
-        print(f"🚀 Scanner Engine initialized with {self.max_workers} workers (CPU cores: {cpu_count})")
+        # Unified patterns for consistent detection across all scan types
+        self.unified_patterns = {
+            'api_keys': [
+                r'(?i)(api[_-]?key|apikey)\s*[:=]\s*["\']?([a-zA-Z0-9_\-]{20,})["\']?',
+                r'(?i)(secret[_-]?key|secretkey)\s*[:=]\s*["\']?([a-zA-Z0-9_\-]{20,})["\']?',
+                r'(?i)(access[_-]?token|accesstoken)\s*[:=]\s*["\']?([a-zA-Z0-9_\-]{20,})["\']?'
+            ],
+            'passwords': [
+                r'(?i)(password|passwd|pwd)\s*[:=]\s*["\']?([^\s"\']{8,})["\']?',
+                r'(?i)(db[_-]?password|database[_-]?password)\s*[:=]\s*["\']?([^\s"\']{4,})["\']?'
+            ],
+            'tokens': [
+                r'(?i)(bearer[_-]?token|jwt[_-]?token)\s*[:=]\s*["\']?([a-zA-Z0-9_\-\.]{20,})["\']?',
+                r'(?i)(auth[_-]?token|authorization)\s*[:=]\s*["\']?([a-zA-Z0-9_\-]{20,})["\']?'
+            ],
+            'debug_flags': [
+                r'(?i)(debug|DEBUG)\s*[:=]\s*["\']?(true|True|TRUE|1)["\']?',
+                r'(?i)(development|DEVELOPMENT)\s*[:=]\s*["\']?(true|True|TRUE|1)["\']?'
+            ]
+        }
+        
+        # Initialize scanner engine with optimized settings
     
     def generate_finding_hash(self, finding):
         """Generate unique hash for finding to detect duplicates"""
@@ -77,24 +98,58 @@ class ScannerEngine:
         return filtered
     
     def update_progress(self, scan_id, progress, status='scanning', details=None):
-        """Update scan progress with more details"""
+        """Update scan progress with persistent storage"""
+        import json
+        import time
+        
+        progress_data = {
+            'progress': min(100, max(0, progress)),  # Ensure progress is between 0-100
+            'status': status,
+            'details': details or {},
+            'thread_id': threading.current_thread().ident,
+            'updated_at': time.time()
+        }
+        
+        # Store in memory for fast access
         with self.scan_lock:
-            import time
-            self.scan_progress[scan_id] = {
-                'progress': min(100, max(0, progress)),  # Ensure progress is between 0-100
-                'status': status,
-                'details': details or {},
-                'thread_id': threading.current_thread().ident,
-                'updated_at': time.time()
-            }
-            print(f"📊 Progress update for {scan_id}: {progress}% - {status}")
+            self.scan_progress[scan_id] = progress_data
+        
+        # Also store persistently in a file
+        try:
+            progress_dir = 'uploads/progress'
+            os.makedirs(progress_dir, exist_ok=True)
+            progress_file = os.path.join(progress_dir, f"{scan_id}.json")
+            
+            with open(progress_file, 'w') as f:
+                json.dump(progress_data, f)
+        except Exception as e:
+            print(f"Warning: Could not save progress to file: {e}")
     
     def get_progress(self, scan_id):
-        """Get scan progress"""
+        """Get scan progress with fallback to persistent storage"""
+        # First try memory
         with self.scan_lock:
-            progress_data = self.scan_progress.get(scan_id, {'progress': 0, 'status': 'unknown'})
-            print(f"📊 Progress request for {scan_id}: {progress_data}")
-            return progress_data
+            if scan_id in self.scan_progress:
+                return self.scan_progress[scan_id]
+        
+        # Fallback to persistent storage
+        try:
+            progress_file = os.path.join('uploads/progress', f"{scan_id}.json")
+            if os.path.exists(progress_file):
+                import json
+                with open(progress_file, 'r') as f:
+                    progress_data = json.load(f)
+                
+                # Cache in memory for future requests
+                with self.scan_lock:
+                    self.scan_progress[scan_id] = progress_data
+                
+                return progress_data
+        except Exception as e:
+            print(f"Warning: Could not load progress from file: {e}")
+        
+        # Default fallback
+        return {'progress': 0, 'status': 'unknown'}
     
     def scan_single_file(self, file_info):
         """Scan a single file with all detectors - highly optimized"""
@@ -319,57 +374,75 @@ class ScannerEngine:
         
         return summary
     
-    def quick_scan(self, file_content, file_path='temp_file', filters=None):
-        """Quick scan for single file content with maximum speed optimization"""
+    def unified_content_scan(self, content, file_path='temp_file'):
+        """
+        Unified content scanning method that ensures identical results
+        for the same content regardless of scan type (Quick Scan vs Doc Scan)
+        """
         findings = []
         
-        # Use maximum parallel processing for quick scan
-        with ThreadPoolExecutor(max_workers=6) as executor:
-            futures = []
+        # Use the same detection logic for all scan types
+        try:
+            # Secret detection
+            secret_findings = self.secret_detector.scan_file(file_path, content)
+            findings.extend(secret_findings)
             
-            # Submit all detection tasks simultaneously
-            futures.append(executor.submit(self._safe_scan, self.secret_detector.scan_file, file_path, file_content, 'secret'))
-            futures.append(executor.submit(self._safe_scan, self.pattern_detector.scan_file, file_path, file_content, 'pattern'))
+            # Pattern detection  
+            pattern_findings = self.pattern_detector.scan_file(file_path, content)
+            findings.extend(pattern_findings)
             
-            # Check if it's a dependency file
+            # Dependency checking for specific files
             filename = os.path.basename(file_path).lower()
             if filename in ['requirements.txt', 'package.json', 'pipfile', 'composer.json', 'pom.xml', 'build.gradle', 'yarn.lock', 'package-lock.json']:
-                futures.append(executor.submit(self._safe_scan, self.dependency_checker.scan_file, file_path, file_content, 'dependency'))
-            
-            # Collect results with timeout for speed
-            for future in as_completed(futures, timeout=30):
-                try:
-                    findings.extend(future.result(timeout=10))  # 10 second timeout per detector
-                except Exception as e:
-                    findings.append({
-                        'type': 'error',
-                        'severity': 'Low',
-                        'description': f'Quick scan error: {str(e)}',
-                        'file': file_path,
-                        'line': 0,
-                        'details': str(e)
-                    })
+                dep_findings = self.dependency_checker.scan_file(file_path, content)
+                findings.extend(dep_findings)
+                
+        except Exception as e:
+            findings.append({
+                'type': 'error',
+                'severity': 'Low', 
+                'description': f'Unified scan error: {str(e)}',
+                'file': file_path,
+                'line': 0,
+                'details': str(e)
+            })
         
-        # Remove duplicates
+        # Remove duplicates using consistent hashing
         unique_findings, duplicate_count = self.remove_duplicates(findings)
         
-        # Apply filters if provided
-        if filters:
-            unique_findings = self.filter_findings(unique_findings, filters)
-        
-        # Calculate risk with optimized processing
+        # Calculate risk score consistently
         risk_score = self.risk_engine.calculate_risk_score(unique_findings, 1)
         
         return {
             'findings': unique_findings,
             'risk_score': risk_score,
             'total_findings': len(unique_findings),
-            'duplicates_removed': duplicate_count,
-            'scan_time': 'Quick scan completed'
+            'duplicates_removed': duplicate_count
         }
+
+    def quick_scan(self, file_content, file_path='temp_file', filters=None):
+        """Quick scan using unified scanning logic"""
+        result = self.unified_content_scan(file_content, file_path)
+        
+        # Apply filters if provided
+        if filters:
+            result['findings'] = self.filter_findings(result['findings'], filters)
+            result['total_findings'] = len(result['findings'])
+        
+        result['scan_time'] = 'Quick scan completed'
+        return result
     
     def cleanup_scan(self, scan_id):
-        """Clean up scan progress tracking"""
+        """Clean up scan data and progress files"""
+        # Remove from memory
         with self.scan_lock:
             if scan_id in self.scan_progress:
                 del self.scan_progress[scan_id]
+        
+        # Remove progress file
+        try:
+            progress_file = os.path.join('uploads/progress', f"{scan_id}.json")
+            if os.path.exists(progress_file):
+                os.remove(progress_file)
+        except Exception as e:
+            print(f"Warning: Could not remove progress file: {e}")

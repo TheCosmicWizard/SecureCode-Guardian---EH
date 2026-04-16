@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+
+{% block title %}Documentation - SecureCode Guardian{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Page Header -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 flex items-center">
+                    <i class="fas fa-book text-primary-600 mr-3"></i>
+                    Documentation
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">Complete guide to SecureCode Guardian DevSecOps platform</p>
+            </div>
+            <div class="mt-6 lg:mt-0 flex items-center space-x-4">
+                <div
+                    class="inline-flex items-center px-3 py-1.5 bg-primary-100 dark:bg-primary-900/20 text-primary-800 dark:text-primary-200 rounded-full text-sm font-medium">
+                    <i class="fas fa-tag mr-2"></i>
+                    Version 1.3.0
+                </div>
+                <button onclick="printDocs()"
+                    class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                    <i class="fas fa-print mr-2"></i>Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar Navigation -->
+        <div class="lg:col-span-1">
+            <div
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 sticky top-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                    <i class="fas fa-list text-primary-600 mr-2"></i>
+                    Contents
+                </h3>
+                <nav class="space-y-2">
+                    <a href="#overview"
+                        class="block px-3 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-lg">Project
+                        Overview</a>
+                    <a href="#getting-started"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Getting
+                        Started</a>
+                    <a href="#features"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Features</a>
+                    <a href="#scanning"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Security
+                        Scanning</a>
+                    <a href="#reports"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Reports
+                        & Analytics</a>
+                    <a href="#api"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">API
+                        Reference</a>
+                    <a href="#deployment"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Deployment</a>
+                    <a href="#troubleshooting"
+                        class="block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">Troubleshooting</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-3 space-y-8">
+            <!-- Project Overview -->
+            <section id="overview"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                    <i class="fas fa-info-circle text-primary-600 mr-3"></i>
+                    Project Overview
+                </h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">
+                    SecureCode Guardian is a comprehensive DevSecOps security scanning platform built with Flask.
+                    It provides automated security analysis, vulnerability detection, and risk assessment for software
+                    projects.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-rocket text-primary-600 mr-2"></i>
+                            Key Capabilities
+                        </h3>
+                        <ul class="space-y-2">
+                            <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-check text-success-600 mr-2 flex-shrink-0"></i>
+                                Multi-threaded parallel scanning engine
+                            </li>
+                            <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-check text-success-600 mr-2 flex-shrink-0"></i>
+                                Real-time vulnerability detection
+                            </li>
+                            <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-check text-success-600 mr-2 flex-shrink-0"></i>
+                                Version comparison and tracking
+                            </li>
+                            <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-check text-success-600 mr-2 flex-shrink-0"></i>
+                                Comprehensive PDF reporting
+                            </li>
+                            <li class="flex items-center text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-check text-success-600 mr-2 flex-shrink-0"></i>
+                                RESTful API architecture
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-cogs text-primary-600 mr-2"></i>
+                            Technology Stack
+                        </h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li><strong>Backend:</strong> Flask, SQLite, Python 3.8+</li>
+                            <li><strong>Frontend:</strong> HTML5, Tailwind CSS, JavaScript</li>
+                            <li><strong>Security:</strong> Pattern matching, Secret detection</li>
+                            <li><strong>Reports:</strong> PDF generation, Analytics</li>
+                            <li><strong>Deployment:</strong> Docker, Production-ready</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Getting Started -->
+            <section id="getting-started"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                    <i class="fas fa-play-circle text-primary-600 mr-3"></i>
+                    Getting Started
+                </h2>
+
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Installation</h3>
+                    <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm">
+                        <div class="text-gray-400"># Clone the repository</div>
+                        <div class="text-green-400">git clone https://github.com/your-org/securecode-guardian.git</div>
+                        <div class="text-gray-400"># Install dependencies</div>
+                        <div class="text-green-400">pip install -r requirements.txt</div>
+                        <div class="text-gray-400"># Run the application</div>
+                        <div class="text-green-400">python app.py</div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Quick Start Guide</h3>
+                    <ol class="space-y-3">
+                        <li class="flex items-start">
+                            <span
+                                class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">1</span>
+                            <div class="text-gray-700 dark:text-gray-300">
+                                <strong>Create a Project:</strong> Navigate to Projects and click "New Project"
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span
+                                class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">2</span>
+                            <div class="text-gray-700 dark:text-gray-300">
+                                <strong>Upload Code:</strong> Use Quick Scan or upload project files
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span
+                                class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">3</span>
+                            <div class="text-gray-700 dark:text-gray-300">
+                                <strong>Review Results:</strong> Analyze security findings and risk scores
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span
+                                class="flex items-center justify-center w-8 h-8 bg-primary-600 text-white rounded-full text-sm font-bold mr-4 mt-0.5 flex-shrink-0">4</span>
+                            <div class="text-gray-700 dark:text-gray-300">
+                                <strong>Generate Reports:</strong> Create PDF reports for stakeholders
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Features -->
+            <section id="features"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-star text-primary-600 mr-3"></i>
+                    Features
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Security Scanning</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• Vulnerability pattern detection</li>
+                            <li>• Secret and credential scanning</li>
+                            <li>• Dependency vulnerability checks</li>
+                            <li>• Code quality analysis</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Risk Assessment</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• Dynamic risk scoring</li>
+                            <li>• Severity classification</li>
+                            <li>• Trend analysis</li>
+                            <li>• Compliance reporting</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Project Management</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• Multi-project support</li>
+                            <li>• Version comparison</li>
+                            <li>• Scan history tracking</li>
+                            <li>• Team collaboration</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Reporting & Analytics</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• PDF report generation</li>
+                            <li>• Executive summaries</li>
+                            <li>• Detailed findings</li>
+                            <li>• Remediation guidance</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Security Scanning -->
+            <section id="scanning"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-shield-alt text-primary-600 mr-3"></i>
+                    Security Scanning
+                </h2>
+
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Scan Types</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Quick Scan</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Fast analysis of individual files or
+                                    code snippets for immediate feedback.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Project Scan</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Comprehensive analysis of entire
+                                    projects with version tracking.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Detection Capabilities</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• <strong>Secret Detection:</strong> API keys, passwords, tokens, and credentials</li>
+                            <li>• <strong>Vulnerability Patterns:</strong> SQL injection, XSS, CSRF, and other security
+                                flaws</li>
+                            <li>• <strong>Dependency Analysis:</strong> Known vulnerabilities in third-party libraries
+                            </li>
+                            <li>• <strong>Code Quality:</strong> Security best practices and coding standards</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports & Analytics -->
+            <section id="reports"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-chart-bar text-primary-600 mr-3"></i>
+                    Reports & Analytics
+                </h2>
+
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Report Types</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Executive Summary</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">High-level overview for stakeholders
+                                    and management.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Technical Report</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Detailed findings with remediation
+                                    steps for developers.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Analytics Features</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• Trend analysis across project versions</li>
+                            <li>• Risk scoring and severity classification</li>
+                            <li>• Compliance tracking and reporting</li>
+                            <li>• Performance metrics and scan statistics</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deployment -->
+            <section id="deployment"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-server text-primary-600 mr-3"></i>
+                    Deployment
+                </h2>
+
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Docker Deployment</h3>
+                        <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm mb-4">
+                            <div class="text-gray-400"># Build and run with Docker</div>
+                            <div class="text-green-400">docker build -t securecode-guardian .</div>
+                            <div class="text-green-400">docker run -p 5000:5000 securecode-guardian</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Environment Variables</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300 text-sm">
+                            <li>• <code class="bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">SECRET_KEY</code> -
+                                Application secret key</li>
+                            <li>• <code class="bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">MAX_FILE_SIZE</code> -
+                                Maximum upload file size</li>
+                            <li>• <code class="bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">DATABASE_PATH</code> -
+                                Database file location</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Troubleshooting -->
+            <section id="troubleshooting"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-tools text-primary-600 mr-3"></i>
+                    Troubleshooting
+                </h2>
+
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Common Issues</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Upload Fails</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Check file size limits and ensure
+                                    the file format is supported.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Scan Takes Too Long</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Large projects may take time.
+                                    Consider using parallel scanning options.</p>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900 dark:text-white mb-2">Database Errors</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Ensure database permissions are
+                                    correct and disk space is available.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Getting Help</h3>
+                        <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                            <li>• Check the application logs for detailed error messages</li>
+                            <li>• Verify system requirements and dependencies</li>
+                            <li>• Review configuration settings and environment variables</li>
+                            <li>• Contact support with specific error details</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Reference -->
+            <section id="api"
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
+                    <i class="fas fa-code text-primary-600 mr-3"></i>
+                    API Reference
+                </h2>
+
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Authentication</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">All API requests require authentication via API key
+                        in the header.</p>
+                    <div class="bg-gray-900 rounded-lg p-4 font-mono text-sm">
+                        <div class="text-gray-400"># Example request</div>
+                        <div class="text-green-400">curl -H "Authorization: Bearer YOUR_API_KEY" \</div>
+                        <div class="text-green-400">&nbsp;&nbsp;&nbsp;&nbsp; https://api.securecode-guardian.com/v1/scan
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <section
+                class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 text-center">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-primary-600 mr-2"></i>
+                    SecureCode Guardian
+                </h3>
+                <p class="text-gray-600 dark:text-gray-400">Production-Ready DevSecOps Security Scanner</p>
+                <p class="text-gray-500 dark:text-gray-500 mt-2">Built with Flask, Python, and ❤️ for secure development
+                </p>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Documentation page functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        // Smooth scrolling for sidebar navigation links only (not main nav)
+        const sidebarNavLinks = document.querySelectorAll('.lg\\:col-span-1 nav a');
+        sidebarNavLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+
+                    // Update active link in sidebar only
+                    sidebarNavLinks.forEach(l => {
+                        l.className = 'block px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors';
+                    });
+                    this.className = 'block px-3 py-2 text-sm font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-lg';
+                }
+            });
+        });
+
+        // Print functionality
+        window.printDocs = function () {
+            window.print();
+        };
+
+        console.log('Documentation page loaded');
+    });
+</script>
+{% endblock %}

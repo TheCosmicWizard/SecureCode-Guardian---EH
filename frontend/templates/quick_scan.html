@@ -2,195 +2,277 @@
 
 {% block title %}Quick Scan - SecureCode Guardian{% endblock %}
 
-{% block nav_actions %}
-<div class="flex items-center space-x-4">
-    <div class="text-sm text-gray-500">
-        <i class="fas fa-bolt mr-1"></i>
-        <span>Instant Analysis</span>
-    </div>
-</div>
-{% endblock %}
-
 {% block content %}
-<div class="space-y-6">
-    <!-- Page Header -->
-    <div class="bg-white shadow rounded-lg p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">Quick Scan</h1>
-                <p class="text-gray-600 mt-1">Instantly analyze code snippets for security vulnerabilities</p>
-            </div>
-            <div class="flex items-center space-x-4">
-                <div class="text-sm text-gray-500">
-                    <i class="fas fa-clock mr-1"></i>
-                    <span id="scan-time">~2-5 seconds</span>
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Enhanced Page Header -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8 backdrop-blur-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex items-center space-x-4">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-bolt text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Quick Scan</h1>
+                        <p class="text-lg text-gray-600 dark:text-gray-400">Instantly analyze code snippets for security
+                            vulnerabilities</p>
+                    </div>
                 </div>
-                <button onclick="clearEditor()"
-                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm font-medium">
-                    <i class="fas fa-eraser mr-2"></i>Clear
-                </button>
+                <div class="mt-6 lg:mt-0 flex items-center space-x-4">
+                    <div
+                        class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-primary-100 to-primary-200 dark:from-primary-900/30 dark:to-primary-800/30 text-primary-800 dark:text-primary-200 rounded-xl text-sm font-semibold shadow-sm">
+                        <i class="fas fa-zap mr-2"></i>
+                        Instant Analysis
+                    </div>
+                    <div
+                        class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-success-100 to-success-200 dark:from-success-900/30 dark:to-success-800/30 text-success-800 dark:text-success-200 rounded-xl text-sm font-semibold shadow-sm">
+                        <i class="fas fa-shield-check mr-2"></i>
+                        Real-time Results
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Code Input Section -->
-        <div class="bg-white shadow rounded-lg">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-medium text-gray-900">Code Input</h3>
-                    <div class="flex items-center space-x-2">
-                        <select id="language-select"
-                            class="text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <option value="auto">Auto-detect</option>
-                            <option value="python">Python</option>
-                            <option value="javascript">JavaScript</option>
-                            <option value="typescript">TypeScript</option>
-                            <option value="java">Java</option>
-                            <option value="php">PHP</option>
-                            <option value="csharp">C#</option>
-                            <option value="cpp">C++</option>
-                            <option value="go">Go</option>
-                            <option value="rust">Rust</option>
-                            <option value="ruby">Ruby</option>
-                        </select>
+        <!-- Enhanced Upload Section -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-cloud-upload-alt text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">File Upload</h3>
+                </div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Max size: 1MB
+                </div>
+            </div>
+
+            <div class="relative group">
+                <input type="file" id="file-input" class="hidden"
+                    accept=".py,.js,.ts,.java,.php,.cpp,.cs,.go,.rs,.txt,.json,.xml,.yaml,.yml">
+                <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-12 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-all duration-300 cursor-pointer group-hover:bg-primary-50/50 dark:group-hover:bg-primary-900/10"
+                    id="upload-area">
+                    <div class="upload-content">
+                        <div
+                            class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-cloud-upload-alt text-gray-400 dark:text-gray-500 text-3xl"></i>
+                        </div>
+                        <div class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Drop files here or click
+                            to upload</div>
+                        <div class="text-gray-600 dark:text-gray-400 mb-4">
+                            Supports: Python, JavaScript, TypeScript, Java, PHP, C++, C#, Go, Rust, JSON, XML, YAML
+                        </div>
+                        <div
+                            class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-medium">
+                            <i class="fas fa-file-code mr-2"></i>
+                            Choose File
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="p-6">
-                <!-- File Upload Option -->
-                <div class="mb-4">
-                    <div class="flex items-center space-x-4">
-                        <button onclick="toggleInputMode('paste')" id="paste-mode-btn"
-                            class="px-3 py-1 text-sm font-medium bg-indigo-100 text-indigo-700 rounded">
-                            <i class="fas fa-paste mr-1"></i>Paste Code
-                        </button>
-                        <button onclick="toggleInputMode('upload')" id="upload-mode-btn"
-                            class="px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-700 rounded">
-                            <i class="fas fa-upload mr-1"></i>Upload File
-                        </button>
-                    </div>
-                </div>
 
-                <!-- Paste Mode -->
-                <div id="paste-mode" class="space-y-4">
-                    <div>
-                        <label for="filename-input" class="block text-sm font-medium text-gray-700 mb-2">Filename
-                            (optional)</label>
-                        <input type="text" id="filename-input"
-                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="example.py">
-                    </div>
-                    <div>
-                        <label for="code-input" class="block text-sm font-medium text-gray-700 mb-2">Code
-                            Content</label>
-                        <div class="relative">
-                            <textarea id="code-input" rows="15"
-                                class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm custom-scrollbar"
-                                placeholder="Paste your code here...
-
-Example:
-API_KEY = 'sk_live_abcdef123456789'
-password = 'hardcoded_password'
-query = 'SELECT * FROM users WHERE id = ' + user_id"></textarea>
-                            <div class="absolute bottom-2 right-2 text-xs text-gray-400">
-                                <span id="char-count">0</span> characters
+            <!-- File Info Display -->
+            <div id="file-info"
+                class="hidden mt-6 p-4 bg-gradient-to-r from-success-50 to-success-100 dark:from-success-900/20 dark:to-success-800/20 border border-success-200 dark:border-success-800 rounded-xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-success-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-file-check text-white"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-success-800 dark:text-success-200" id="selected-filename">
+                                file.py</div>
+                            <div class="text-sm text-success-600 dark:text-success-300" id="selected-filesize">1.2 KB
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Upload Mode -->
-                <div id="upload-mode" class="hidden">
-                    <div class="file-upload-area border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                        <input type="file" id="quick-file-input"
-                            accept=".py,.js,.ts,.java,.php,.cs,.cpp,.go,.rs,.rb,.txt,.json,.xml,.yaml,.yml"
-                            class="hidden">
-                        <div id="quick-drop-content">
-                            <i class="fas fa-file-code text-4xl text-gray-400 mb-4"></i>
-                            <p class="text-gray-600 mb-2">Drop a code file here or <button type="button"
-                                    onclick="document.getElementById('quick-file-input').click()"
-                                    class="text-indigo-600 hover:text-indigo-500">browse</button></p>
-                            <p class="text-xs text-gray-500">Supported: .py, .js, .ts, .java, .php, .cs, .cpp, .go, .rs,
-                                .rb, .txt, .json, .xml, .yaml, .yml (max 1MB)</p>
-                        </div>
-                        <div id="quick-file-info" class="hidden">
-                            <i class="fas fa-file-code text-3xl text-indigo-600 mb-2"></i>
-                            <p id="quick-file-name" class="text-sm font-medium text-gray-900"></p>
-                            <p id="quick-file-size" class="text-xs text-gray-500"></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Scan Button -->
-                <div class="mt-6">
-                    <button onclick="performQuickScan()" id="scan-btn"
-                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-md text-sm font-medium transition-colors">
-                        <i class="fas fa-search mr-2"></i>Scan Code
+                    <button onclick="clearFileSelection()"
+                        class="text-success-600 dark:text-success-400 hover:text-success-800 dark:hover:text-success-200 transition-colors">
+                        <i class="fas fa-times"></i>
                     </button>
-                </div>
-
-                <!-- Quick Examples -->
-                <div class="mt-4">
-                    <p class="text-sm font-medium text-gray-700 mb-2">Quick Examples:</p>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="loadExample('secrets')"
-                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">Secrets</button>
-                        <button onclick="loadExample('sql')"
-                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">SQL
-                            Injection</button>
-                        <button onclick="loadExample('xss')"
-                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">XSS</button>
-                        <button onclick="loadExample('crypto')"
-                            class="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded">Weak
-                            Crypto</button>
-                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Results Section -->
-        <div class="bg-white shadow rounded-lg">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-medium text-gray-900">Scan Results</h3>
-                    <div id="scan-status" class="flex items-center space-x-2">
-                        <div class="w-2 h-2 bg-gray-300 rounded-full"></div>
-                        <span class="text-sm text-gray-500">Ready to scan</span>
+        <!-- Enhanced Code Editor Section -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8">
+                <div class="flex items-center space-x-3 mb-4 lg:mb-0">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-code text-white"></i>
                     </div>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Code Editor</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <select id="language-select"
+                        class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white transition-colors">
+                        <option value="auto">Auto-detect</option>
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="java">Java</option>
+                        <option value="php">PHP</option>
+                        <option value="cpp">C++</option>
+                        <option value="csharp">C#</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                    </select>
+                    <button onclick="clearEditor()"
+                        class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center">
+                        <i class="fas fa-eraser mr-2"></i>Clear
+                    </button>
                 </div>
             </div>
-            <div class="p-6">
-                <!-- Initial State -->
-                <div id="initial-state" class="text-center py-12">
-                    <div class="mx-auto h-16 w-16 text-gray-400 mb-4">
-                        <i class="fas fa-shield-alt text-4xl"></i>
-                    </div>
-                    <h4 class="text-lg font-medium text-gray-900 mb-2">Ready to Scan</h4>
-                    <p class="text-gray-500">Enter your code and click "Scan Code" to analyze for security
-                        vulnerabilities</p>
+
+            <div class="space-y-6">
+                <div>
+                    <label for="filename-input"
+                        class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                        <i class="fas fa-file-signature mr-2"></i>Filename (optional)
+                    </label>
+                    <input type="text" id="filename-input"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors"
+                        placeholder="example.py">
                 </div>
 
-                <!-- Loading State -->
-                <div id="scanning-state" class="text-center py-12 hidden">
-                    <div class="spinner mx-auto mb-4"></div>
-                    <h4 class="text-lg font-medium text-gray-900 mb-2">Analyzing Code...</h4>
-                    <p class="text-gray-500">Scanning for security vulnerabilities</p>
-                    <div class="mt-4">
-                        <div class="progress-bar">
-                            <div id="scan-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                <div>
+                    <label for="code-editor" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                        <i class="fas fa-code mr-2"></i>Code Content
+                    </label>
+                    <div class="relative">
+                        <textarea id="code-editor" rows="18"
+                            class="w-full px-4 py-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 font-mono text-sm bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors resize-none"
+                            placeholder="Paste your code here...
+
+Example vulnerable code:
+API_KEY = 'sk_live_abcdef123456789'
+password = 'hardcoded_password'
+query = 'SELECT * FROM users WHERE id = ' + user_id
+
+def unsafe_function(user_input):
+    return eval(user_input)  # Dangerous!"></textarea>
+                        <div
+                            class="absolute bottom-3 right-3 text-xs text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
+                            <span id="char-count">0</span> characters
                         </div>
                     </div>
                 </div>
 
-                <!-- Results -->
-                <div id="scan-results" class="hidden">
-                    <!-- Results will be populated here -->
+                <!-- Enhanced Quick Examples -->
+                <div
+                    class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-xl p-6">
+                    <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center">
+                        <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>Quick Examples - Click to load:
+                    </p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button onclick="loadExample('secrets')"
+                            class="px-4 py-3 bg-white dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/20 text-gray-700 dark:text-gray-300 hover:text-red-700 dark:hover:text-red-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600 hover:border-red-300 dark:hover:border-red-600 shadow-sm hover:shadow-md">
+                            <i class="fas fa-key mr-2"></i>Secrets
+                        </button>
+                        <button onclick="loadExample('sql')"
+                            class="px-4 py-3 bg-white dark:bg-gray-800 hover:bg-orange-50 dark:hover:bg-orange-900/20 text-gray-700 dark:text-gray-300 hover:text-orange-700 dark:hover:text-orange-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600 hover:border-orange-300 dark:hover:border-orange-600 shadow-sm hover:shadow-md">
+                            <i class="fas fa-database mr-2"></i>SQL Injection
+                        </button>
+                        <button onclick="loadExample('xss')"
+                            class="px-4 py-3 bg-white dark:bg-gray-800 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 text-gray-700 dark:text-gray-300 hover:text-yellow-700 dark:hover:text-yellow-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600 hover:border-yellow-300 dark:hover:border-yellow-600 shadow-sm hover:shadow-md">
+                            <i class="fas fa-code mr-2"></i>XSS
+                        </button>
+                        <button onclick="loadExample('crypto')"
+                            class="px-4 py-3 bg-white dark:bg-gray-800 hover:bg-purple-50 dark:hover:bg-purple-900/20 text-gray-700 dark:text-gray-300 hover:text-purple-700 dark:hover:text-purple-300 rounded-xl text-sm font-medium transition-all duration-200 border border-gray-200 dark:border-gray-600 hover:border-purple-300 dark:hover:border-purple-600 shadow-sm hover:shadow-md">
+                            <i class="fas fa-lock mr-2"></i>Weak Crypto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enhanced Scan Button -->
+                <div class="flex justify-center pt-4">
+                    <button onclick="startQuickScan()"
+                        class="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-200 flex items-center shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                        id="scan-button">
+                        <i class="fas fa-search mr-3"></i>
+                        <span>Analyze Code</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Progress Section -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8 mb-8 hidden"
+            id="scan-progress">
+            <div class="text-center">
+                <div
+                    class="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-cog fa-spin text-white text-2xl"></i>
+                </div>
+                <div class="text-2xl font-bold text-gray-900 dark:text-white mb-4" id="progress-title">Analyzing Code...
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mb-6 overflow-hidden">
+                    <div class="bg-gradient-to-r from-primary-500 to-primary-600 h-4 rounded-full transition-all duration-500 ease-out"
+                        id="progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="text-lg text-gray-600 dark:text-gray-400 mb-2" id="progress-text">Initializing scan...</div>
+                <div class="text-sm text-gray-500 dark:text-gray-500" id="progress-details">Please wait while we analyze
+                    your code for security vulnerabilities</div>
+            </div>
+        </div>
+
+        <!-- Enhanced Results Section -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+            <div class="flex items-center mb-8">
+                <div
+                    class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-shield-alt text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">Security Analysis</h3>
+            </div>
+
+            <!-- Initial State -->
+            <div id="initial-state" class="text-center py-16">
+                <div
+                    class="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-search text-gray-400 dark:text-gray-500 text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Ready to Scan</h3>
+                <p class="text-lg text-gray-500 dark:text-gray-400 mb-8">Upload a file or paste code to begin security
+                    analysis</p>
+                <div class="flex justify-center space-x-4">
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <i class="fas fa-bolt text-primary-500 mr-2"></i>
+                        Instant results
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <i class="fas fa-shield-check text-success-500 mr-2"></i>
+                        Comprehensive analysis
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                        <i class="fas fa-chart-bar text-blue-500 mr-2"></i>
+                        Detailed reporting
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results will be populated here -->
+            <div id="results-container" class="hidden">
+                <div id="results-summary" class="mb-8">
+                    <!-- Summary stats will be populated here -->
+                </div>
+                <div id="findings-list" class="space-y-4">
+                    <!-- Detailed findings will be populated here -->
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Error Toast Container -->
+<div id="error-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm"></div>
 {% endblock %}
 
 {% block scripts %}

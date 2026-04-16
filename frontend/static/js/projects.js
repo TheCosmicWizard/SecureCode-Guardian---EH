@@ -90,20 +90,46 @@ class ProjectsManager {
         const emptyState = document.getElementById('empty-state');
 
         try {
-            loadingState.classList.remove('hidden');
-            projectsGrid.classList.add('hidden');
-            emptyState.classList.add('hidden');
+            // Show loading state
+            if (loadingState) loadingState.classList.remove('hidden');
+            if (projectsGrid) projectsGrid.classList.add('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
 
+            console.log('Loading projects...');
             const data = await CommonUtils.apiCall('/api/projects');
+            console.log('Projects loaded:', data);
             
             if (data.success) {
-                this.projects = data.data;
+                this.projects = data.data || [];
                 this.renderProjects();
+            } else {
+                throw new Error(data.error || 'Failed to load projects');
             }
         } catch (error) {
-            CommonUtils.showNotification('Failed to load projects', 'error');
+            console.error('Error loading projects:', error);
+            CommonUtils.showToast('Failed to load projects: ' + error.message, 'error');
+            
+            // Show empty state on error
+            if (emptyState) {
+                emptyState.classList.remove('hidden');
+                emptyState.innerHTML = `
+                    <div class="empty-projects">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3 class="empty-title">Error loading projects</h3>
+                        <p class="empty-description">Please check your connection and try again</p>
+                        <div class="empty-actions">
+                            <button onclick="projectsManager.loadProjects()" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i>Retry
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
         } finally {
-            loadingState.classList.add('hidden');
+            // Always hide loading state
+            if (loadingState) loadingState.classList.add('hidden');
         }
     }
 
@@ -265,11 +291,13 @@ class ProjectsManager {
         formData.append('version', version);
         formData.append('parallel_scan', parallelScan);
         formData.append('deep_scan', deepScan);
+        formData.append('project_id', projectId);
 
         try {
             this.showUploadProgress();
+            this.unknownStatusRetries = 0; // Reset retry counter
             
-            const response = await fetch(`/api/projects/${projectId}/scan`, {
+            const response = await fetch(`/api/scan/project/${projectId}`, {
                 method: 'POST',
                 body: formData
             });
@@ -315,9 +343,17 @@ class ProjectsManager {
                     const errorMsg = progress.details?.error || progress.details?.message || 'Scan failed';
                     CommonUtils.showNotification(errorMsg, 'error');
                 } else if (progress.status === 'unknown') {
-                    // Scan might have been cleaned up, stop monitoring
-                    this.hideUploadProgress();
-                    CommonUtils.showNotification('Scan status unknown. Please try again.', 'warning');
+                    // Scan might have been cleaned up or lost, retry a few times then stop
+                    if (!this.unknownStatusRetries) this.unknownStatusRetries = 0;
+                    this.unknownStatusRetries++;
+                    
+                    if (this.unknownStatusRetries > 3) {
+                        this.hideUploadProgress();
+                        CommonUtils.showNotification('Scan status unknown. Please check results manually.', 'warning');
+                    } else {
+                        // Retry with longer delay
+                        setTimeout(() => this.monitorScanProgress(), 3000);
+                    }
                 } else {
                     // Continue monitoring with exponential backoff for efficiency
                     const delay = progress.progress > 90 ? 500 : 1000;
@@ -744,7 +780,7 @@ class ProjectsManager {
     }
 }
 
-// Global functions
+// Global functions for backward compatibility
 function refreshProjects() {
     if (window.projectsManager) {
         window.projectsManager.refreshProjects();

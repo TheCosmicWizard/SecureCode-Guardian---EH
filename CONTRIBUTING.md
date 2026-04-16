@@ -1,202 +1,374 @@
 # Contributing to SecureCode Guardian
 
-Thank you for your interest in contributing to SecureCode Guardian! This document provides guidelines for contributing to the project.
+Thank you for your interest in contributing to SecureCode Guardian! This document provides guidelines and information for contributors.
+
+## 🤝 Code of Conduct
+
+By participating in this project, you agree to abide by our Code of Conduct:
+
+- **Be respectful** and inclusive in all interactions
+- **Be constructive** when providing feedback
+- **Be collaborative** and help others learn
+- **Be patient** with newcomers and questions
+- **Focus on the code**, not the person
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
 - Python 3.8 or higher
-- Node.js (for frontend development)
-- Git
+- Git for version control
+- Basic understanding of Flask and web development
+- Familiarity with security concepts (helpful but not required)
 
 ### Development Setup
 
-1. **Clone the repository**
+1. **Fork the repository** on GitHub
+2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/securecode/guardian.git
-   cd guardian
+   git clone https://github.com/your-username/securecode-guardian.git
+   cd securecode-guardian
    ```
 
-2. **Create virtual environment**
+3. **Create a virtual environment**:
    ```bash
    python -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-3. **Install dependencies**
+4. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    pip install -r requirements-dev.txt  # Development dependencies
    ```
 
-4. **Run the application**
+5. **Initialize the database**:
    ```bash
-   python backend/app.py
+   python database/migrate_schema.py
    ```
 
-## 🛠️ Development Guidelines
+6. **Run tests** to ensure everything works:
+   ```bash
+   python -m pytest tests/ -v
+   ```
 
-### Code Style
+## 📝 How to Contribute
 
-- **Python**: Follow PEP 8 guidelines
-- **JavaScript**: Use ES6+ features
-- **HTML/CSS**: Use semantic HTML and Tailwind CSS classes
-- **Comments**: Write clear, concise comments
+### Reporting Issues
 
-### Testing
+Before creating an issue, please:
 
-- Write unit tests for new features
-- Ensure all tests pass before submitting PR
-- Aim for >80% code coverage
+1. **Search existing issues** to avoid duplicates
+2. **Use the issue template** when available
+3. **Provide clear reproduction steps** for bugs
+4. **Include system information** (OS, Python version, etc.)
 
-```bash
-# Run tests
-python -m pytest tests/
+#### Bug Reports Should Include:
+- Clear, descriptive title
+- Steps to reproduce the issue
+- Expected vs. actual behavior
+- Error messages or logs
+- System environment details
 
-# Run with coverage
-python -m pytest --cov=backend tests/
+#### Feature Requests Should Include:
+- Clear description of the proposed feature
+- Use case and motivation
+- Possible implementation approach
+- Any relevant examples or mockups
+
+### Making Changes
+
+1. **Create a feature branch** from `main`:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+2. **Make your changes** following our coding standards
+3. **Add tests** for new functionality
+4. **Update documentation** if needed
+5. **Run the test suite**:
+   ```bash
+   python -m pytest tests/ -v
+   ```
+
+6. **Commit your changes** with clear messages:
+   ```bash
+   git commit -m "Add: Brief description of your changes"
+   ```
+
+7. **Push to your fork**:
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+8. **Create a Pull Request** on GitHub
+
+## 🎨 Coding Standards
+
+### Python Code Style
+
+We follow **PEP 8** with some specific guidelines:
+
+- **Line length**: 100 characters maximum
+- **Imports**: Group imports (standard library, third-party, local)
+- **Docstrings**: Use Google-style docstrings
+- **Type hints**: Use type hints for function parameters and return values
+- **Error handling**: Always handle exceptions appropriately
+
+#### Example:
+```python
+from typing import Dict, List, Optional
+from flask import Blueprint, jsonify, request
+
+def process_scan_results(results: List[Dict], filters: Optional[Dict] = None) -> Dict:
+    """
+    Process scan results with optional filtering.
+    
+    Args:
+        results: List of scan result dictionaries
+        filters: Optional filtering criteria
+        
+    Returns:
+        Processed results dictionary
+        
+    Raises:
+        ValueError: If results format is invalid
+    """
+    if not results:
+        raise ValueError("Results cannot be empty")
+    
+    # Implementation here
+    return processed_results
 ```
 
-### Security Considerations
+### JavaScript Code Style
 
-- Never commit secrets or API keys
-- Validate all user inputs
-- Follow OWASP security guidelines
-- Test security features thoroughly
+- **ES6+** features preferred
+- **Consistent naming**: camelCase for variables and functions
+- **Error handling**: Always handle async operations properly
+- **Comments**: Document complex logic
+- **Modular design**: Use classes and modules
 
-## 📝 Contribution Process
-
-### 1. Issue First
-
-- Check existing issues before creating new ones
-- Use issue templates when available
-- Provide clear reproduction steps for bugs
-- Include system information and logs
-
-### 2. Fork and Branch
-
-```bash
-# Fork the repository on GitHub
-git clone https://github.com/yourusername/guardian.git
-cd guardian
-
-# Create feature branch
-git checkout -b feature/your-feature-name
+#### Example:
+```javascript
+class ScanManager {
+    constructor(options = {}) {
+        this.apiUrl = options.apiUrl || '/api';
+        this.timeout = options.timeout || 30000;
+    }
+    
+    async startScan(projectId, options) {
+        try {
+            const response = await this.apiCall(`/scan/project/${projectId}`, {
+                method: 'POST',
+                body: JSON.stringify(options)
+            });
+            
+            return response.data;
+        } catch (error) {
+            console.error('Scan failed:', error);
+            throw new Error(`Scan failed: ${error.message}`);
+        }
+    }
+}
 ```
 
-### 3. Make Changes
+### HTML/CSS Guidelines
 
-- Keep commits small and focused
-- Write clear commit messages
-- Follow conventional commit format:
-  ```
-  type(scope): description
-  
-  feat(scanner): add new vulnerability detection
-  fix(api): resolve upload timeout issue
-  docs(readme): update installation instructions
-  ```
+- **Semantic HTML**: Use appropriate HTML5 elements
+- **Tailwind CSS**: Use utility classes, avoid custom CSS when possible
+- **Accessibility**: Include ARIA labels and proper contrast
+- **Responsive**: Mobile-first design approach
 
-### 4. Test Your Changes
+## 🧪 Testing Guidelines
+
+### Writing Tests
+
+- **Test coverage**: Aim for >80% code coverage
+- **Test types**: Unit tests, integration tests, and API tests
+- **Test naming**: Descriptive test function names
+- **Test isolation**: Each test should be independent
+
+#### Test Structure:
+```python
+def test_scan_service_quick_scan_success():
+    """Test successful quick scan operation."""
+    # Arrange
+    scan_service = ScanService()
+    test_content = "print('Hello, World!')"
+    
+    # Act
+    result = scan_service.quick_scan(test_content, 'test.py')
+    
+    # Assert
+    assert result['success'] is True
+    assert 'findings' in result
+    assert isinstance(result['findings'], list)
+```
+
+### Running Tests
 
 ```bash
 # Run all tests
-python -m pytest
+python -m pytest tests/ -v
 
-# Run linting
-flake8 backend/ scanner/
-black backend/ scanner/
+# Run specific test file
+python -m pytest tests/test_scanner.py -v
 
-# Test the application manually
-python backend/app.py
+# Run with coverage
+python -m pytest tests/ --cov=. --cov-report=html
+
+# Run specific test
+python -m pytest tests/test_scanner.py::test_scan_service_quick_scan_success -v
 ```
 
-### 5. Submit Pull Request
+## 📚 Documentation
 
-- Push your branch to your fork
-- Create PR with clear title and description
-- Link related issues
-- Add screenshots for UI changes
-- Ensure CI passes
+### Code Documentation
 
-## 🎯 Areas for Contribution
+- **Docstrings**: All public functions and classes must have docstrings
+- **Comments**: Explain complex logic and business rules
+- **Type hints**: Use type hints for better code understanding
+- **README updates**: Update README.md for new features
 
-### High Priority
+### API Documentation
 
-- **New Vulnerability Detectors**: Add detection for new security patterns
-- **Language Support**: Extend support for more programming languages
-- **Performance**: Optimize scanning speed and memory usage
-- **UI/UX**: Improve dashboard and user experience
+When adding new API endpoints:
 
-### Medium Priority
+1. **Document the endpoint** in the README API section
+2. **Include request/response examples**
+3. **Document error codes and messages**
+4. **Add integration tests**
 
-- **Integrations**: CI/CD pipeline integrations
-- **Reporting**: Enhanced report formats and exports
-- **API**: REST API improvements and documentation
-- **Mobile**: Responsive design improvements
+## 🔄 Pull Request Process
 
-### Documentation
+### Before Submitting
 
-- **Tutorials**: Step-by-step guides
-- **API Documentation**: Comprehensive API docs
-- **Security Guide**: Best practices documentation
-- **Deployment**: Production deployment guides
+- [ ] Code follows style guidelines
+- [ ] Tests pass locally
+- [ ] New tests added for new functionality
+- [ ] Documentation updated if needed
+- [ ] No merge conflicts with main branch
 
-## 🐛 Bug Reports
+### Pull Request Template
 
-When reporting bugs, include:
+```markdown
+## Description
+Brief description of changes made.
 
-- **Environment**: OS, Python version, browser
-- **Steps to Reproduce**: Clear, numbered steps
-- **Expected Behavior**: What should happen
-- **Actual Behavior**: What actually happens
-- **Screenshots**: If applicable
-- **Logs**: Relevant error messages
+## Type of Change
+- [ ] Bug fix (non-breaking change that fixes an issue)
+- [ ] New feature (non-breaking change that adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
 
-## 💡 Feature Requests
+## Testing
+- [ ] Tests pass locally
+- [ ] New tests added
+- [ ] Manual testing completed
 
-For new features:
+## Checklist
+- [ ] Code follows style guidelines
+- [ ] Self-review completed
+- [ ] Documentation updated
+- [ ] No breaking changes (or clearly documented)
+```
 
-- **Use Case**: Why is this needed?
-- **Proposed Solution**: How should it work?
-- **Alternatives**: Other approaches considered
-- **Implementation**: Technical considerations
+### Review Process
 
-## 📋 Code Review Process
+1. **Automated checks** must pass (tests, linting)
+2. **Code review** by at least one maintainer
+3. **Manual testing** for significant changes
+4. **Documentation review** if applicable
+5. **Approval and merge** by maintainer
 
-### For Contributors
+## 🏗️ Project Structure Guidelines
 
-- Respond to feedback promptly
-- Make requested changes in new commits
-- Keep discussions focused and professional
-- Test changes thoroughly
+### Adding New Features
 
-### For Reviewers
+When adding new features, follow this structure:
 
-- Be constructive and specific
-- Focus on code quality and security
-- Test the changes locally
-- Approve when ready
+```
+feature/
+├── routes/feature_routes.py      # API endpoints
+├── services/feature_service.py   # Business logic
+├── scanner/feature_detector.py   # Scanning logic (if applicable)
+├── frontend/templates/feature.html # UI template
+├── frontend/static/js/feature.js # Frontend logic
+└── tests/test_feature.py         # Tests
+```
 
-## 🏆 Recognition
+### Database Changes
 
-Contributors will be:
+For database schema changes:
 
-- Listed in CONTRIBUTORS.md
-- Mentioned in release notes
-- Invited to join the core team (for significant contributions)
+1. **Update schema.sql** with new structure
+2. **Create migration script** if needed
+3. **Update db_manager.py** with new methods
+4. **Add tests** for database operations
+5. **Document changes** in commit message
+
+## 🐛 Debugging Guidelines
+
+### Common Issues
+
+1. **Database locked**: Ensure proper connection handling
+2. **File upload errors**: Check file size limits and permissions
+3. **Scan timeouts**: Adjust timeout settings for large files
+4. **Memory issues**: Monitor memory usage during scans
+
+### Debugging Tools
+
+- **Flask Debug Mode**: Set `FLASK_ENV=development`
+- **Logging**: Use Python logging module
+- **Browser DevTools**: For frontend debugging
+- **Database Browser**: For SQLite inspection
+
+## 🚀 Release Process
+
+### Version Numbering
+
+We use **Semantic Versioning** (SemVer):
+- **MAJOR**: Breaking changes
+- **MINOR**: New features (backward compatible)
+- **PATCH**: Bug fixes (backward compatible)
+
+### Release Checklist
+
+- [ ] All tests pass
+- [ ] Documentation updated
+- [ ] Version number updated
+- [ ] Changelog updated
+- [ ] Security review completed
+- [ ] Performance testing done
 
 ## 📞 Getting Help
 
-- **Discord**: Join our community server
-- **GitHub Discussions**: For questions and ideas
-- **Email**: dev@securecode.dev for private matters
+### Communication Channels
 
-## 📜 License
+- **GitHub Issues**: For bug reports and feature requests
+- **GitHub Discussions**: For questions and general discussion
+- **Email**: maintainers@securecode-guardian.com
 
-By contributing, you agree that your contributions will be licensed under the same license as the project (MIT License).
+### Response Times
+
+- **Bug reports**: Within 48 hours
+- **Feature requests**: Within 1 week
+- **Pull requests**: Within 1 week
+- **Security issues**: Within 24 hours
+
+## 🏆 Recognition
+
+Contributors will be recognized in:
+
+- **README.md**: Contributors section
+- **Release notes**: Major contributions highlighted
+- **GitHub**: Contributor badges and statistics
+
+## 📄 License
+
+By contributing to SecureCode Guardian, you agree that your contributions will be licensed under the MIT License.
 
 ---
 
-Thank you for contributing to SecureCode Guardian! Together, we're making software more secure. 🛡️
+Thank you for contributing to SecureCode Guardian! Your efforts help make software development more secure for everyone. 🛡️

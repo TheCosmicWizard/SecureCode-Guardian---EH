@@ -33,7 +33,8 @@ class FileScanner:
                 with tarfile.open(file_path, 'r') as tar_ref:
                     tar_ref.extractall(extract_to)
             else:
-                raise ValueError(f"Unsupported archive format: {file_path}")
+                # Not an archive format - return False to indicate single file
+                return False
             
             return True
         except Exception as e:
@@ -131,23 +132,33 @@ class FileScanner:
             else:
                 raise ValueError(f"Unsupported file type: {type(uploaded_file)}")
             
-            # Extract if it's an archive
-            extract_dir = os.path.join(temp_dir, 'extracted')
-            os.makedirs(extract_dir, exist_ok=True)
+            print(f"Processing upload: {filename} at {upload_path}")
             
-            if self.extract_archive(upload_path, extract_dir):
-                scan_dir = extract_dir
+            # Check if it's an archive format first
+            is_archive = filename.endswith(('.zip', '.tar.gz', '.tgz', '.tar'))
+            
+            if is_archive:
+                # Extract archive
+                extract_dir = os.path.join(temp_dir, 'extracted')
+                os.makedirs(extract_dir, exist_ok=True)
+                
+                if self.extract_archive(upload_path, extract_dir):
+                    scan_dir = extract_dir
+                    print(f"Successfully extracted archive to {extract_dir}")
+                else:
+                    raise Exception(f"Failed to extract archive: {filename}")
             else:
-                # If not an archive, scan the single file
+                # Single file - copy to scan directory
                 scan_dir = temp_dir
-                # Copy the file to scan directory if it's not already there
                 if upload_path != temp_dir and not upload_path.startswith(temp_dir):
                     import shutil
                     target_path = os.path.join(scan_dir, filename)
                     shutil.copy2(upload_path, target_path)
+                    print(f"Copied single file {filename} to scan directory")
             
             # Scan the directory
             files_to_scan = self.scan_directory(scan_dir)
+            print(f"Found {len(files_to_scan)} files to scan")
             
             return {
                 'temp_dir': temp_dir,
@@ -158,6 +169,7 @@ class FileScanner:
             
         except Exception as e:
             # Clean up on error
+            print(f"Error in process_upload: {str(e)}")
             shutil.rmtree(temp_dir, ignore_errors=True)
             raise Exception(f"Failed to process upload: {str(e)}")
     

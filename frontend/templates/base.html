@@ -1,241 +1,310 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SecureCode Guardian{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a'
+                        },
+                        success: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d'
+                        },
+                        warning: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f'
+                        },
+                        error: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            300: '#fca5a5',
+                            400: '#f87171',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="/static/css/styles.css" rel="stylesheet">
 </head>
 
-<body class="bg-gray-50 min-h-screen">
+<body class="h-full bg-gray-50 dark:bg-gray-900 font-sans antialiased transition-colors duration-200">
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b sticky top-0 z-40">
+    <nav
+        class="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-700 transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
+                <!-- Logo and Brand -->
                 <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <a href="/"
-                            class="text-xl font-bold text-gray-900 hover:text-indigo-600 transition-colors duration-200">
-                            🛡️ SecureCode Guardian
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Center Navigation with Dropdowns -->
-                <div class="hidden sm:flex sm:items-center sm:space-x-6 flex-1 justify-center ml-32">
-                    <a href="/"
-                        class="nav-link {% if request.endpoint == 'dashboard' %}border-indigo-500 text-gray-900 bg-indigo-50{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} inline-flex items-center px-3 py-2 border-b-2 text-sm font-medium rounded-t-lg transition-all duration-300 hover:bg-gray-50 transform hover:scale-105">
-                        <i
-                            class="fas fa-tachometer-alt mr-2 transition-transform duration-200 hover:scale-110 hover:rotate-12"></i>Dashboard
+                    <a href="/" class="flex items-center space-x-3 group">
+                        <div
+                            class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center group-hover:bg-primary-700 transition-colors duration-200">
+                            <i class="fas fa-shield-alt text-white text-sm"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">SecureCode Guardian</span>
                     </a>
-
-                    <!-- Projects Dropdown -->
-                    <div class="relative dropdown">
-                        <button
-                            class="nav-link {% if request.endpoint in ['projects_page', 'version_comparison_page', 'results_page'] %}border-indigo-500 text-gray-900 bg-indigo-50{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} inline-flex items-center px-3 py-2 border-b-2 text-sm font-medium rounded-t-lg transition-all duration-300 hover:bg-gray-50 transform hover:scale-105 dropdown-toggle">
-                            <i
-                                class="fas fa-folder mr-2 transition-transform duration-200 hover:scale-110 hover:rotate-12"></i>Projects
-                            <i class="fas fa-chevron-down ml-1 text-xs"></i>
-                        </button>
-                        <div
-                            class="dropdown-menu absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
-                            <a href="/projects"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                <i class="fas fa-list mr-2"></i>Overview
-                            </a>
-                            <a href="/version-comparison"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                <i class="fas fa-code-branch mr-2"></i>Version Comparison
-                            </a>
-                            <a href="/results"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                <i class="fas fa-chart-bar mr-2"></i>Reports
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Scan Dropdown -->
-                    <div class="relative dropdown">
-                        <button
-                            class="nav-link {% if request.endpoint in ['quick_scan_page', 'document_scan_page'] %}border-indigo-500 text-gray-900 bg-indigo-50{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} inline-flex items-center px-3 py-2 border-b-2 text-sm font-medium rounded-t-lg transition-all duration-300 hover:bg-gray-50 transform hover:scale-105 dropdown-toggle">
-                            <i
-                                class="fas fa-search mr-2 transition-transform duration-200 hover:scale-110 hover:rotate-12"></i>Scan
-                            <i class="fas fa-chevron-down ml-1 text-xs"></i>
-                        </button>
-                        <div
-                            class="dropdown-menu absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
-                            <a href="/quick-scan"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                <i class="fas fa-bolt mr-2"></i>Quick Scan
-                            </a>
-                            <a href="/document-scan"
-                                class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                                <i class="fas fa-file-search mr-2"></i>Doc Scan
-                            </a>
-                        </div>
-                    </div>
                 </div>
 
-                <!-- Right Side Actions -->
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/"
+                        class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 {% if request.endpoint == 'dashboard.dashboard' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20{% endif %}">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="/projects"
+                        class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 {% if request.endpoint == 'dashboard.projects_page' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20{% endif %}">
+                        <i class="fas fa-folder mr-2"></i>Projects
+                    </a>
+                    <a href="/quick-scan"
+                        class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 {% if request.endpoint == 'dashboard.quick_scan_page' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20{% endif %}">
+                        <i class="fas fa-search mr-2"></i>Quick Scan
+                    </a>
+                    <a href="/reports"
+                        class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 {% if request.endpoint == 'dashboard.reports_page' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20{% endif %}">
+                        <i class="fas fa-chart-bar mr-2"></i>Reports
+                    </a>
+                    <a href="/documentation"
+                        class="flex items-center px-3 py-2 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 {% if request.endpoint == 'dashboard.documentation' %}text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20{% endif %}">
+                        <i class="fas fa-book mr-2"></i>Docs
+                    </a>
+                </div>
+
+                <!-- Actions -->
                 <div class="flex items-center space-x-4">
-                    <div class="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full animate-pulse">
-                        <i class="fas fa-cpu mr-1 text-green-500"></i>
-                        <span id="cpu-cores">{{ cpu_count }} cores</span>
-                    </div>
-                    {% block nav_actions %}
-                    <button
-                        class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-lg transform transition-all duration-200 hover:scale-105 hover:shadow-xl"
-                        onclick="showNewProjectModal()">
-                        <i class="fas fa-plus mr-2 animate-bounce"></i>New Project
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()"
+                        class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200">
+                        <i class="fas fa-sun dark:hidden" id="theme-icon-light"></i>
+                        <i class="fas fa-moon hidden dark:block" id="theme-icon-dark"></i>
                     </button>
-                    {% endblock %}
+
+                    <!-- Status Indicator -->
+                    <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                        <div class="w-2 h-2 bg-success-500 rounded-full animate-pulse"></div>
+                        <span>Online</span>
+                    </div>
                 </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()"
+                        class="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu"
+            class="md:hidden hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="/"
+                    class="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </a>
+                <a href="/projects"
+                    class="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200">
+                    <i class="fas fa-folder mr-2"></i>Projects
+                </a>
+                <a href="/quick-scan"
+                    class="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200">
+                    <i class="fas fa-search mr-2"></i>Quick Scan
+                </a>
+                <a href="/reports"
+                    class="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200">
+                    <i class="fas fa-chart-bar mr-2"></i>Reports
+                </a>
+                <a href="/documentation"
+                    class="block px-3 py-2 text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md transition-colors duration-200">
+                    <i class="fas fa-book mr-2"></i>Documentation
+                </a>
             </div>
         </div>
     </nav>
 
-    <!-- Mobile menu -->
-    <div class="sm:hidden" id="mobile-menu" style="display: none;">
-        <div class="pt-2 pb-3 space-y-1">
-            <a href="/"
-                class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium {% if request.endpoint == 'dashboard' %}border-indigo-500 text-indigo-700 bg-indigo-50{% else %}border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300{% endif %}">
-                <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
-            </a>
-            <a href="/projects"
-                class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium {% if request.endpoint == 'projects_page' %}border-indigo-500 text-indigo-700 bg-indigo-50{% else %}border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300{% endif %}">
-                <i class="fas fa-folder mr-2"></i>Projects
-            </a>
-            <a href="/quick-scan"
-                class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium {% if request.endpoint == 'quick_scan_page' %}border-indigo-500 text-indigo-700 bg-indigo-50{% else %}border-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300{% endif %}">
-                <i class="fas fa-search mr-2"></i>Quick Scan
-            </a>
-        </div>
-    </div>
-
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <main class="flex-1">
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Modals -->
-    {% block modals %}
-    <!-- New Project Modal -->
-    <div id="new-project-modal"
-        class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Create New Project</h3>
-                <form id="new-project-form">
-                    <div class="mb-4">
-                        <label for="project-name" class="block text-sm font-medium text-gray-700 mb-2">Project
-                            Name</label>
-                        <input type="text" id="project-name" required
-                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-                    <div class="mb-4">
-                        <label for="project-description"
-                            class="block text-sm font-medium text-gray-700 mb-2">Description (optional)</label>
-                        <textarea id="project-description" rows="3"
-                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
-                    </div>
-                    <div class="flex justify-end space-x-3">
-                        <button type="button" onclick="hideNewProjectModal()"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Cancel</button>
-                        <button type="submit"
-                            class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">Create</button>
-                    </div>
-                </form>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-6 max-w-sm w-full mx-4">
+            <div class="flex items-center space-x-3">
+                <div class="animate-spin rounded-full h-6 w-6 border-2 border-primary-600 border-t-transparent"></div>
+                <div>
+                    <div class="text-sm font-medium text-gray-900 dark:text-white" id="loading-text">Processing...</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400" id="loading-subtext">Please wait</div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Document Scan Modal -->
-    <div id="document-scan-modal"
-        class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">
-                    <i class="fas fa-file-upload text-purple-600 mr-2"></i>Document Quick Scan
-                </h3>
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Document</label>
-                    <div
-                        class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-purple-400 transition-colors">
-                        <input type="file" id="document-file"
-                            accept=".txt,.md,.py,.js,.ts,.java,.cpp,.c,.h,.php,.rb,.go,.rs,.swift,.kt,.scala,.sh,.bat,.ps1,.sql,.json,.xml,.yaml,.yml,.html,.css,.scss,.less"
-                            class="hidden">
-                        <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
-                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
-                        <p class="text-xs text-gray-500 mt-1">Supports code files, scripts, and documents</p>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <label for="document-filename" class="block text-sm font-medium text-gray-700 mb-2">Filename
-                        (optional)</label>
-                    <input type="text" id="document-filename" placeholder="e.g., config.py"
-                        class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                </div>
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="hideDocumentScanModal()"
-                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Cancel</button>
-                    <button type="button" onclick="startDocumentScan()"
-                        class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-md hover:from-purple-700 hover:to-pink-700">
-                        <i class="fas fa-search mr-2"></i>Scan Document
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-    {% endblock %}
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+    <!-- Modals -->
+    {% block modals %}{% endblock %}
 
     <!-- Scripts -->
     <script src="/static/js/common.js"></script>
     {% block scripts %}{% endblock %}
 
-    <!-- Mobile menu toggle -->
     <script>
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        // Enhanced theme management with dark mode support
+        let currentTheme = localStorage.getItem('theme') || 'light';
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', currentTheme);
+            updateTheme();
         }
 
-        // Dropdown functionality
+        function updateTheme() {
+            const html = document.documentElement;
+
+            if (currentTheme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Initialize theme on load
         document.addEventListener('DOMContentLoaded', function () {
-            const dropdowns = document.querySelectorAll('.dropdown');
+            console.log('SecureCode Guardian - Base template loaded');
+            updateTheme();
 
-            dropdowns.forEach(dropdown => {
-                const toggle = dropdown.querySelector('.dropdown-toggle');
-                const menu = dropdown.querySelector('.dropdown-menu');
+            // Debug navigation links
+            const navLinks = document.querySelectorAll('nav a[href]');
+            console.log('Navigation links found:', navLinks.length);
 
-                if (toggle && menu) {
-                    toggle.addEventListener('click', function (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-
-                        // Close other dropdowns
-                        dropdowns.forEach(otherDropdown => {
-                            if (otherDropdown !== dropdown) {
-                                otherDropdown.querySelector('.dropdown-menu').classList.add('hidden');
-                            }
-                        });
-
-                        // Toggle current dropdown
-                        menu.classList.toggle('hidden');
-                    });
-                }
-            });
-
-            // Close dropdowns when clicking outside
-            document.addEventListener('click', function () {
-                dropdowns.forEach(dropdown => {
-                    dropdown.querySelector('.dropdown-menu').classList.add('hidden');
+            // Ensure navigation links work
+            navLinks.forEach((link, index) => {
+                console.log(`Nav link ${index}:`, link.href);
+                link.addEventListener('click', function (e) {
+                    console.log('Navigation clicked:', this.href);
+                    // Let the default behavior happen (normal navigation)
                 });
             });
         });
+
+        // Toast notification system using pure Tailwind
+        window.showToast = function (message, type = 'info', duration = 4000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+
+            const typeClasses = {
+                'success': 'bg-success-50 border-success-200 text-success-800 dark:bg-success-900/20 dark:border-success-800 dark:text-success-200',
+                'error': 'bg-error-50 border-error-200 text-error-800 dark:bg-error-900/20 dark:border-error-800 dark:text-error-200',
+                'warning': 'bg-warning-50 border-warning-200 text-warning-800 dark:bg-warning-900/20 dark:border-warning-800 dark:text-warning-200',
+                'info': 'bg-primary-50 border-primary-200 text-primary-800 dark:bg-primary-900/20 dark:border-primary-800 dark:text-primary-200'
+            };
+
+            const icons = {
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-exclamation-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'info': 'fas fa-info-circle'
+            };
+
+            toast.className = `flex items-center p-4 rounded-lg border shadow-lg transform translate-x-full opacity-0 transition-all duration-300 ${typeClasses[type] || typeClasses.info}`;
+
+            toast.innerHTML = `
+                <i class="${icons[type] || icons.info} mr-3 flex-shrink-0"></i>
+                <div class="flex-1 text-sm font-medium">${message}</div>
+                <button onclick="this.parentElement.remove()" class="ml-3 flex-shrink-0 opacity-70 hover:opacity-100 transition-opacity">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            }, 10);
+
+            // Auto remove
+            if (duration > 0) {
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full', 'opacity-0');
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }, duration);
+            }
+        };
     </script>
 </body>
 

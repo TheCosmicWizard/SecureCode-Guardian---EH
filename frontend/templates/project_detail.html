@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - SecureCode Guardian{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Project Header -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex-1">
+                <nav class="flex items-center space-x-2 text-sm text-gray-500 mb-3">
+                    <a href="/projects" class="hover:text-gray-700 transition-colors">
+                        <i class="fas fa-folder mr-1"></i> Projects
+                    </a>
+                    <i class="fas fa-chevron-right text-xs"></i>
+                    <span class="text-gray-900 font-medium">{{ project.name }}</span>
+                </nav>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2 flex items-center">
+                    <i class="fas fa-folder-open text-primary-600 mr-3"></i>
+                    {{ project.name }}
+                </h1>
+                <p class="text-gray-600 mb-4">{{ project.description or 'No description provided' }}</p>
+                <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                    <span class="flex items-center">
+                        <i class="fas fa-calendar mr-2"></i>
+                        Created: {{ project.created_at }}
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fas fa-code-branch mr-2"></i>
+                        Versions: {{ project.version_count or 0 }}
+                    </span>
+                    {% if project.avg_risk_score %}
+                    <span class="flex items-center">
+                        <i class="fas fa-shield-alt mr-2"></i>
+                        Avg Risk: {{ "%.1f"|format(project.avg_risk_score) }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 mt-6 lg:mt-0">
+                <button onclick="showUploadModal()"
+                    class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                    <i class="fas fa-upload mr-2"></i>
+                    Upload New Version
+                </button>
+                <button onclick="refreshProject()"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors flex items-center">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-code-branch text-primary-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900">{{ versions|length }}</div>
+                    <div class="text-sm text-gray-500">Total Versions</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-warning-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-bug text-warning-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900">{{ versions|sum(attribute='issue_count') or 0 }}</div>
+                    <div class="text-sm text-gray-500">Total Issues</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-error-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-error-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900">{{ versions|sum(attribute='critical_count') or 0 }}
+                    </div>
+                    <div class="text-sm text-gray-500">Critical Issues</div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-success-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-success-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <div class="text-2xl font-bold text-gray-900">{{ project.last_scan or 'Never' }}</div>
+                    <div class="text-sm text-gray-500">Last Scan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Versions List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+                    <i class="fas fa-history text-primary-600 mr-3"></i>
+                    Version History
+                </h2>
+                <span class="text-sm text-gray-500">{{ versions|length }} version{{ 's' if versions|length != 1 else ''
+                    }}</span>
+            </div>
+        </div>
+
+        {% if versions %}
+        <div class="divide-y divide-gray-200">
+            {% for version in versions %}
+            <div class="p-6 hover:bg-gray-50 transition-colors">
+                <div class="flex items-start justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 flex items-center mb-2">
+                            <i class="fas fa-tag text-primary-600 mr-2"></i>
+                            Version {{ version.version }}
+                        </h3>
+                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                            <span class="flex items-center">
+                                <i class="fas fa-calendar mr-1"></i>
+                                {{ version.created_at }}
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if version.scan_status == 'completed' %}bg-green-100 text-green-800
+                                {% elif version.scan_status == 'processing' %}bg-yellow-100 text-yellow-800
+                                {% elif version.scan_status == 'failed' %}bg-red-100 text-red-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                <i class="fas fa-circle mr-1 text-xs"></i>
+                                {{ version.scan_status|title }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        {% if version.scan_status == 'completed' %}
+                        <button onclick="viewResults({{ version.id }})"
+                            class="bg-primary-600 hover:bg-primary-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                            <i class="fas fa-eye mr-1"></i>
+                            View Results
+                        </button>
+                        {% endif %}
+                        <button onclick="downloadVersion({{ version.id }})"
+                            class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center">
+                            <i class="fas fa-download mr-1"></i>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-gray-50 rounded-lg p-4">
+                    <div class="text-center">
+                        <div class="text-lg font-semibold text-gray-900">{{ version.issue_count or 0 }}</div>
+                        <div class="text-xs text-gray-500">Issues Found</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-semibold text-red-600">{{ version.critical_count or 0 }}</div>
+                        <div class="text-xs text-gray-500">Critical</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-semibold text-gray-900">{{ version.risk_score or 0 }}</div>
+                        <div class="text-xs text-gray-500">Risk Score</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-semibold text-gray-900 truncate">{{ version.file_path or 'N/A' }}</div>
+                        <div class="text-xs text-gray-500">File Path</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-12 text-center">
+            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-code-branch text-gray-400 text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No Versions Yet</h3>
+            <p class="text-gray-500 mb-6">Upload your first version to start security scanning</p>
+            <button onclick="showUploadModal()"
+                class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center mx-auto">
+                <i class="fas fa-upload mr-2"></i>
+                Upload First Version
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Upload Version Modal -->
+<div id="upload-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Upload New Version</h3>
+            <button onclick="hideUploadModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6">
+            <form id="upload-form" enctype="multipart/form-data">
+                <input type="hidden" name="project_id" value="{{ project.id }}">
+
+                <div class="mb-4">
+                    <label for="version-number" class="block text-sm font-medium text-gray-700 mb-2">Version
+                        Number</label>
+                    <input type="text" id="version-number" name="version" required placeholder="e.g., 1.2.0"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors">
+                    <p class="text-xs text-gray-500 mt-1">Use semantic versioning (e.g., 1.2.0)</p>
+                </div>
+
+                <div class="mb-4">
+                    <label for="version-file" class="block text-sm font-medium text-gray-700 mb-2">Project File
+                        (ZIP)</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-400 transition-colors cursor-pointer"
+                        id="file-upload-area">
+                        <input type="file" id="version-file" name="file" accept=".zip,.tar.gz,.tar" required
+                            class="hidden">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt text-gray-400 text-3xl mb-2"></i>
+                            <p class="text-gray-600 font-medium">Click to select or drag and drop</p>
+                            <p class="text-gray-500 text-sm">Supports ZIP, TAR.GZ files (max 50MB)</p>
+                        </div>
+                    </div>
+                    <div id="file-info" class="hidden mt-2 p-2 bg-gray-50 rounded-lg flex items-center">
+                        <i class="fas fa-file-archive text-primary-600 mr-2"></i>
+                        <span id="file-name" class="text-sm text-gray-700 flex-1"></span>
+                        <span id="file-size" class="text-xs text-gray-500"></span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Scan Options</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="parallel_scan" checked
+                                class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                            <span class="ml-2 text-sm text-gray-700">Enable parallel scanning (faster)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="deep_scan"
+                                class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                            <span class="ml-2 text-sm text-gray-700">Deep scan (more thorough)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3">
+                    <button type="button" onclick="hideUploadModal()"
+                        class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors flex items-center">
+                        <i class="fas fa-upload mr-2"></i>
+                        Upload & Scan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Progress Modal -->
+<div id="progress-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+        <div class="p-6 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Uploading & Scanning</h3>
+        </div>
+        <div class="p-6">
+            <div class="mb-4">
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-primary-600 h-2 rounded-full transition-all duration-300" id="upload-progress"
+                        style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between items-center mt-2">
+                    <span id="progress-message" class="text-sm text-gray-600">Uploading file...</span>
+                    <span id="progress-percentage" class="text-sm font-medium text-gray-900">0%</span>
+                </div>
+            </div>
+            <div class="text-xs text-gray-500">
+                <p id="progress-details">Preparing upload...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden project data for JavaScript -->
+<script type="application/json" id="project-data">{{ project|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/project_detail.js"></script>
+{% endblock %}

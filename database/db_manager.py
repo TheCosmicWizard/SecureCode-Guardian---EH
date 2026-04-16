@@ -209,108 +209,147 @@ class DatabaseManager:
             return False
         
         return True
-        """Get dashboard statistics"""
+    
+    def get_dashboard_stats(self):
+        """Get dashboard statistics with proper null handling and chart data"""
         with self.get_connection() as conn:
             cursor = conn.cursor()
             
             # Total projects
             cursor.execute("SELECT COUNT(*) as count FROM projects")
-            total_projects = cursor.fetchone()['count']
+            total_projects = cursor.fetchone()['count'] or 0
             
-            # Total issues
+            # Total issues (only open ones)
             cursor.execute("SELECT COUNT(*) as count FROM scan_results WHERE status = 'open'")
-            total_issues = cursor.fetchone()['count']
+            total_issues = cursor.fetchone()['count'] or 0
             
-            # Issues by severity
+            # Total scans (completed versions)
+            cursor.execute("SELECT COUNT(*) as count FROM project_versions WHERE scan_status = 'completed'")
+            total_scans = cursor.fetchone()['count'] or 0
+            
+            # Scans today
+            cursor.execute("""
+                SELECT COUNT(*) as count FROM project_versions 
+                WHERE scan_status = 'completed' 
+                AND DATE(created_at) = DATE('now')
+            """)
+            scans_today = cursor.fetchone()['count'] or 0
+            
+            # Issues by severity with proper handling
             cursor.execute("""
                 SELECT severity, COUNT(*) as count 
                 FROM scan_results 
                 WHERE status = 'open' 
                 GROUP BY severity
             """)
-            severity_stats = {row['severity']: row['count'] for row in cursor.fetchall()}
+            severity_results = cursor.fetchall()
             
-            # Recent scans
+            severity_stats = {}
+            for row in severity_results:
+                severity_stats[row['severity']] = max(0, row['count'] or 0)
+            
+            # Ensure all severity levels are present
+            for severity in ['Critical', 'High', 'Medium', 'Low']:
+                if severity not in severity_stats:
+                    severity_stats[severity] = 0
+            
+            # Recent scans with proper null handling
             cursor.execute("""
-                SELECT p.name, pv.version, pv.risk_score, pv.created_at
+                SELECT p.name, pv.version, 
+                       COALESCE(pv.risk_score, 0) as risk_score, 
+                       pv.created_at
                 FROM project_versions pv
                 JOIN projects p ON pv.project_id = p.id
+                WHERE pv.scan_status = 'completed'
                 ORDER BY pv.created_at DESC
                 LIMIT 5
             """)
-            recent_scans = [dict(row) for row in cursor.fetchall()]
+            recent_scans = []
+            for row in cursor.fetchall():
+                scan_data = dict(row)
+                # Ensure risk_score is never null
+                scan_data['risk_score'] = max(0, scan_data['risk_score'] or 0)
+                recent_scans.append(scan_data)
+            
+            # Chart data for severity distribution
+            severity_chart_data = {
+                'labels': ['Critical', 'High', 'Medium', 'Low'],
+                'values': [
+                    severity_stats.get('Critical', 0),
+                    severity_stats.get('High', 0),
+                    severity_stats.get('Medium', 0),
+                    severity_stats.get('Low', 0)
+                ]
+            }
+            
+            # Check if we should use fallback - ONLY if truly empty
+            total_severity_issues = sum(severity_chart_data['values'])
+            
+            # Only use fallback if NO data exists
+            if total_severity_issues == 0:
+                severity_chart_data = {
+                    'labels': ['No Data'],
+                    'values': [1]
+                }
+            
+            # Version trend data (last 10 versions)
+            cursor.execute("""
+                SELECT pv.version, pv.created_at,
+                       COUNT(sr.id) as issue_count,
+                       COALESCE(pv.risk_score, 0) as risk_score
+                FROM project_versions pv
+                LEFT JOIN scan_results sr ON pv.id = sr.version_id AND sr.status = 'open'
+                WHERE pv.scan_status = 'completed'
+                GROUP BY pv.id, pv.version, pv.created_at, pv.risk_score
+                ORDER BY pv.created_at DESC
+                LIMIT 10
+            """)
+            
+            version_data = cursor.fetchall()
+            version_chart_data = {
+                'labels': [],
+                'values': []
+            }
+            
+            if version_data:
+                # Reverse to show chronological order
+                version_data = list(reversed(version_data))
+                version_chart_data['labels'] = [f"v{row['version']}" for row in version_data]
+                version_chart_data['values'] = [row['issue_count'] or 0 for row in version_data]
+            else:
+                # Fallback for no version data
+                version_chart_data = {
+                    'labels': ['No Versions'],
+                    'values': [0]
+                }
             
             return {
-                'total_projects': total_projects,
-                'total_issues': total_issues,
+                'total_projects': max(0, total_projects),
+                'total_issues': max(0, total_issues),
+                'total_scans': max(0, total_scans),
+                'scans_today': max(0, scans_today),
                 'severity_stats': severity_stats,
-                'recent_scans': recent_scans
+                'recent_scans': recent_scans,
+                'severity_chart_data': severity_chart_data,
+                'version_chart_data': version_chart_data
             }
     
-    def get_project_versions_by_version_id(self, version_id):
-        """Get project version info by version ID"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT pv.*, p.name as project_name
-                FROM project_versions pv
-                JOIN projects p ON pv.project_id = p.id
-                WHERE pv.id = ?
-            """, (version_id,))
-            result = cursor.fetchone()
-            return [dict(result)] if result else []
-    
     def get_project_by_id(self, project_id):
-        """Get project by ID"""
+        """Get project by ID with enhanced statistics"""
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM projects WHERE id = ?", (project_id,))
-            row = cursor.fetchone()
-            return dict(row) if row else None
-    
-    def update_project(self, project_id, name, description=''):
-        """Update project"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                "UPDATE projects SET name = ?, description = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-                (name, description, project_id)
-            )
-            return cursor.rowcount > 0
-    
-    def delete_project(self, project_id):
-        """Delete project and all related data"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            
-            # Delete scan results first
             cursor.execute("""
-                DELETE FROM scan_results 
-                WHERE version_id IN (
-                    SELECT id FROM project_versions WHERE project_id = ?
-                )
+                SELECT p.*, 
+                       COUNT(pv.id) as version_count,
+                       MAX(pv.created_at) as last_scan,
+                       AVG(pv.risk_score) as avg_risk_score
+                FROM projects p
+                LEFT JOIN project_versions pv ON p.id = pv.project_id
+                WHERE p.id = ?
+                GROUP BY p.id
             """, (project_id,))
-            
-            # Delete project versions
-            cursor.execute("DELETE FROM project_versions WHERE project_id = ?", (project_id,))
-            
-            # Delete project
-            cursor.execute("DELETE FROM projects WHERE id = ?", (project_id,))
-            
-            return cursor.rowcount > 0
-    
-    def delete_version(self, version_id):
-        """Delete project version and related scan results"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            
-            # Delete scan results
-            cursor.execute("DELETE FROM scan_results WHERE version_id = ?", (version_id,))
-            
-            # Delete version
-            cursor.execute("DELETE FROM project_versions WHERE id = ?", (version_id,))
-            
-            return cursor.rowcount > 0
+            result = cursor.fetchone()
+            return dict(result) if result else None
     
     def get_version_by_id(self, version_id):
         """Get version by ID with project info"""
@@ -399,140 +438,6 @@ class DatabaseManager:
                 'file_stats': file_stats,
                 'total_issues': max(0, total_issues)
             }
-    def get_dashboard_stats(self):
-        """Get dashboard statistics with proper null handling and chart data"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            
-            # Total projects
-            cursor.execute("SELECT COUNT(*) as count FROM projects")
-            total_projects = cursor.fetchone()['count'] or 0
-            
-            # Total issues (only open ones)
-            cursor.execute("SELECT COUNT(*) as count FROM scan_results WHERE status = 'open'")
-            total_issues = cursor.fetchone()['count'] or 0
-            
-            # Issues by severity with proper handling
-            cursor.execute("""
-                SELECT severity, COUNT(*) as count 
-                FROM scan_results 
-                WHERE status = 'open' 
-                GROUP BY severity
-            """)
-            severity_results = cursor.fetchall()
-            severity_stats = {}
-            for row in severity_results:
-                severity_stats[row['severity']] = max(0, row['count'] or 0)
-            
-            # Ensure all severity levels are present
-            for severity in ['Critical', 'High', 'Medium', 'Low']:
-                if severity not in severity_stats:
-                    severity_stats[severity] = 0
-            
-            # Recent scans with proper null handling
-            cursor.execute("""
-                SELECT p.name, pv.version, 
-                       COALESCE(pv.risk_score, 0) as risk_score, 
-                       pv.created_at
-                FROM project_versions pv
-                JOIN projects p ON pv.project_id = p.id
-                WHERE pv.scan_status = 'completed'
-                ORDER BY pv.created_at DESC
-                LIMIT 5
-            """)
-            recent_scans = []
-            for row in cursor.fetchall():
-                scan_data = dict(row)
-                # Ensure risk_score is never null
-                scan_data['risk_score'] = max(0, scan_data['risk_score'] or 0)
-                recent_scans.append(scan_data)
-            
-            # Chart data for severity distribution
-            severity_chart_data = {
-                'labels': ['Critical', 'High', 'Medium', 'Low'],
-                'values': [
-                    severity_stats.get('Critical', 0),
-                    severity_stats.get('High', 0),
-                    severity_stats.get('Medium', 0),
-                    severity_stats.get('Low', 0)
-                ]
-            }
-            
-            # Fallback for empty data
-            if sum(severity_chart_data['values']) == 0:
-                severity_chart_data = {
-                    'labels': ['No Data'],
-                    'values': [1]
-                }
-            
-            # Version trend data (last 10 versions)
-            cursor.execute("""
-                SELECT pv.version, pv.created_at,
-                       COUNT(sr.id) as issue_count,
-                       COALESCE(pv.risk_score, 0) as risk_score
-                FROM project_versions pv
-                LEFT JOIN scan_results sr ON pv.id = sr.version_id AND sr.status = 'open'
-                WHERE pv.scan_status = 'completed'
-                GROUP BY pv.id, pv.version, pv.created_at, pv.risk_score
-                ORDER BY pv.created_at DESC
-                LIMIT 10
-            """)
-            
-            version_data = cursor.fetchall()
-            version_chart_data = {
-                'labels': [],
-                'values': []
-            }
-            
-            if version_data:
-                # Reverse to show chronological order
-                version_data = list(reversed(version_data))
-                version_chart_data['labels'] = [f"v{row['version']}" for row in version_data]
-                version_chart_data['values'] = [row['issue_count'] or 0 for row in version_data]
-            else:
-                # Fallback for no version data
-                version_chart_data = {
-                    'labels': ['No Versions'],
-                    'values': [0]
-                }
-            
-            return {
-                'total_projects': max(0, total_projects),
-                'total_issues': max(0, total_issues),
-                'severity_stats': severity_stats,
-                'recent_scans': recent_scans,
-                'severity_chart_data': severity_chart_data,
-                'version_chart_data': version_chart_data
-            }
-    
-    def get_version_by_id(self, version_id):
-        """Get version information by ID"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT pv.*, p.name as project_name
-                FROM project_versions pv
-                JOIN projects p ON pv.project_id = p.id
-                WHERE pv.id = ?
-            """, (version_id,))
-            result = cursor.fetchone()
-            return dict(result) if result else None
-    def get_project_by_id(self, project_id):
-        """Get project by ID"""
-        with self.get_connection() as conn:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT p.*, 
-                       COUNT(pv.id) as version_count,
-                       MAX(pv.created_at) as last_scan,
-                       AVG(pv.risk_score) as avg_risk_score
-                FROM projects p
-                LEFT JOIN project_versions pv ON p.id = pv.project_id
-                WHERE p.id = ?
-                GROUP BY p.id
-            """, (project_id,))
-            result = cursor.fetchone()
-            return dict(result) if result else None
     
     def update_project(self, project_id, name, description=''):
         """Update project"""
@@ -562,5 +467,18 @@ class DatabaseManager:
             
             # Delete project
             cursor.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+            
+            return cursor.rowcount > 0
+    
+    def delete_version(self, version_id):
+        """Delete project version and related scan results"""
+        with self.get_connection() as conn:
+            cursor = conn.cursor()
+            
+            # Delete scan results
+            cursor.execute("DELETE FROM scan_results WHERE version_id = ?", (version_id,))
+            
+            # Delete version
+            cursor.execute("DELETE FROM project_versions WHERE id = ?", (version_id,))
             
             return cursor.rowcount > 0

@@ -1,5 +1,8 @@
 // Common JavaScript functions for SecureCode Guardian
 
+// Debug logging for navigation issues
+console.log('SecureCode Guardian - Common.js loaded');
+
 class CommonUtils {
     static escapeHtml(text) {
         const div = document.createElement('div');
@@ -69,51 +72,139 @@ class CommonUtils {
         return classes[level] || 'bg-gray-100 text-gray-800';
     }
 
-    static showNotification(message, type = 'info', duration = 3000) {
-        // Remove existing notifications
-        const existing = document.querySelectorAll('.notification');
-        existing.forEach(n => n.remove());
-
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = `notification ${type} fixed top-4 right-4 p-4 rounded-md shadow-lg z-50 min-w-80`;
+    // Enhanced Toast Notification System
+    static showToast(message, type = 'info', duration = 4000, title = null) {
+        const container = document.getElementById('toast-container') || this.createToastContainer();
         
-        const bgColors = {
-            'success': 'bg-green-500 text-white',
-            'error': 'bg-red-500 text-white',
-            'warning': 'bg-yellow-500 text-white',
-            'info': 'bg-blue-500 text-white'
-        };
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
         
-        notification.className += ` ${bgColors[type] || bgColors.info}`;
-        
-        // Add icon
         const icons = {
-            'success': 'fas fa-check-circle',
+            'success': 'fas fa-check',
             'error': 'fas fa-exclamation-circle',
             'warning': 'fas fa-exclamation-triangle',
             'info': 'fas fa-info-circle'
         };
         
-        notification.innerHTML = `
-            <div class="flex items-center">
-                <i class="${icons[type] || icons.info} mr-2"></i>
-                <span>${message}</span>
-                <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
-                    <i class="fas fa-times"></i>
-                </button>
+        const titles = {
+            'success': title || 'Success',
+            'error': title || 'Error',
+            'warning': title || 'Warning',
+            'info': title || 'Information'
+        };
+        
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="${icons[type] || icons.info}"></i>
             </div>
+            <div class="toast-content">
+                <div class="toast-title">${titles[type]}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
         `;
 
-        document.body.appendChild(notification);
+        container.appendChild(toast);
+
+        // Trigger animation
+        setTimeout(() => toast.classList.add('show'), 10);
 
         // Auto remove after duration
         if (duration > 0) {
             setTimeout(() => {
-                if (notification.parentNode) {
-                    notification.remove();
-                }
+                toast.classList.add('hide');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
             }, duration);
+        }
+
+        return toast;
+    }
+
+    static createToastContainer() {
+        const container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+        return container;
+    }
+
+    // Legacy notification method for backward compatibility
+    static showNotification(message, type = 'info', duration = 3000) {
+        return this.showToast(message, type, duration);
+    }
+
+    // Unified API call method with better error handling
+    static async apiCall(url, method = 'GET', data = null) {
+        try {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (data && (method === 'POST' || method === 'PUT')) {
+                options.body = JSON.stringify(data);
+            }
+
+            const response = await fetch(url, options);
+            const result = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(result.error || `HTTP ${response.status}`);
+            }
+
+            return result;
+        } catch (error) {
+            console.error('API call failed:', error);
+            throw error;
+        }
+    }
+
+    // Loading Overlay System
+    static showLoader(text = 'Processing...', subtext = 'Please wait while we complete your request') {
+        const overlay = document.getElementById('loading-overlay');
+        const textElement = document.getElementById('loading-text');
+        const subtextElement = document.getElementById('loading-subtext');
+        
+        if (overlay) {
+            if (textElement) textElement.textContent = text;
+            if (subtextElement) subtextElement.textContent = subtext;
+            overlay.classList.add('active');
+        }
+    }
+
+    static hideLoader() {
+        const overlay = document.getElementById('loading-overlay');
+        if (overlay) {
+            overlay.classList.remove('active');
+        }
+    }
+
+    // Button Loading State
+    static setButtonLoading(button, loading = true, originalText = null) {
+        if (loading) {
+            if (!button.dataset.originalText) {
+                button.dataset.originalText = button.innerHTML;
+            }
+            button.classList.add('btn-loading');
+            button.disabled = true;
+            if (originalText) {
+                button.innerHTML = originalText;
+            }
+        } else {
+            button.classList.remove('btn-loading');
+            button.disabled = false;
+            if (button.dataset.originalText) {
+                button.innerHTML = button.dataset.originalText;
+                delete button.dataset.originalText;
+            }
         }
     }
 
@@ -163,6 +254,321 @@ class CommonUtils {
                 setTimeout(() => inThrottle = false, limit);
             }
         }
+    }
+}
+
+// Premium Theme Management System
+class ThemeManager {
+    constructor() {
+        this.currentTheme = localStorage.getItem('theme') || 'light';
+        this.isTransitioning = false;
+        this.init();
+    }
+
+    init() {
+        this.applyTheme(this.currentTheme);
+        this.updateThemeIcon();
+        this.setupThemeTransitions();
+    }
+
+    setupThemeTransitions() {
+        // Add transition classes to body for smooth theme switching
+        document.body.style.transition = 'background-color 300ms ease-in-out, color 300ms ease-in-out';
+        
+        // Setup CSS custom property transitions
+        const style = document.createElement('style');
+        style.textContent = `
+            * {
+                transition: background-color 300ms ease-in-out, 
+                           color 300ms ease-in-out, 
+                           border-color 300ms ease-in-out,
+                           box-shadow 300ms ease-in-out !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    async toggle() {
+        if (this.isTransitioning) return;
+        
+        this.isTransitioning = true;
+        const newTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+        
+        // Start transition animation
+        await this.animateThemeTransition(newTheme);
+        
+        this.currentTheme = newTheme;
+        this.applyTheme(this.currentTheme);
+        this.updateThemeIcon();
+        localStorage.setItem('theme', this.currentTheme);
+        
+        // Show premium toast notification
+        CommonUtils.showToast(
+            `Switched to ${this.currentTheme} mode`,
+            'info',
+            2000,
+            'Theme Changed'
+        );
+        
+        this.isTransitioning = false;
+    }
+
+    async animateThemeTransition(newTheme) {
+        return new Promise((resolve) => {
+            // Add transition class
+            document.body.classList.add('theme-transitioning');
+            
+            // Animate cards and components
+            const cards = document.querySelectorAll('.premium-card, .severity-card, .issue-list');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        card.style.transform = 'scale(1)';
+                    }, 150);
+                }, index * 50);
+            });
+            
+            // Animate theme toggle
+            const toggle = document.querySelector('.theme-toggle');
+            if (toggle) {
+                toggle.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    toggle.style.transform = 'scale(1)';
+                }, 200);
+            }
+            
+            setTimeout(() => {
+                document.body.classList.remove('theme-transitioning');
+                resolve();
+            }, 300);
+        });
+    }
+
+    applyTheme(theme) {
+        const body = document.body;
+        const toggle = document.querySelector('.theme-toggle');
+        
+        if (theme === 'dark') {
+            body.classList.add('dark-mode');
+            if (toggle) toggle.classList.add('dark-mode');
+        } else {
+            body.classList.remove('dark-mode');
+            if (toggle) toggle.classList.remove('dark-mode');
+        }
+        
+        // Update meta theme-color for mobile browsers
+        let metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (!metaThemeColor) {
+            metaThemeColor = document.createElement('meta');
+            metaThemeColor.name = 'theme-color';
+            document.head.appendChild(metaThemeColor);
+        }
+        
+        const bgColor = theme === 'dark' ? 'hsl(220, 30%, 10%)' : 'hsl(220, 30%, 98%)';
+        metaThemeColor.content = bgColor;
+    }
+
+    updateThemeIcon() {
+        const icon = document.getElementById('theme-icon');
+        if (icon) {
+            // Animate icon change
+            icon.style.transform = 'scale(0)';
+            setTimeout(() => {
+                icon.className = this.currentTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+                icon.style.transform = 'scale(1)';
+            }, 150);
+        }
+    }
+
+    getCurrentTheme() {
+        return this.currentTheme;
+    }
+
+    // Method to calculate dynamic colors based on risk level
+    static calculateRiskColor(riskScore) {
+        const hueBase = 220;
+        const hueError = 0;
+        const hueWarning = 38;
+        const hueSuccess = 142;
+        
+        let hue, saturation, lightness;
+        
+        if (riskScore >= 80) {
+            // Safe - green spectrum
+            hue = hueSuccess + 20;
+            saturation = 65;
+            lightness = 45;
+        } else if (riskScore >= 50) {
+            // Medium - yellow/orange spectrum
+            hue = hueWarning + 20;
+            saturation = 65;
+            lightness = 55;
+        } else if (riskScore >= 30) {
+            // High - orange spectrum
+            hue = hueWarning - 10;
+            saturation = 70;
+            lightness = 50;
+        } else {
+            // Critical - red spectrum
+            hue = hueError + 10;
+            saturation = 75;
+            lightness = 55;
+        }
+        
+        return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    }
+
+    // Method to calculate severity colors dynamically
+    static calculateSeverityColor(severity, isDark = false) {
+        const severityMap = {
+            'critical': { hue: 0, saturation: 75, lightness: isDark ? 60 : 55 },
+            'high': { hue: 28, saturation: 70, lightness: isDark ? 55 : 50 },
+            'medium': { hue: 58, saturation: 65, lightness: isDark ? 60 : 55 },
+            'low': { hue: 152, saturation: 60, lightness: isDark ? 55 : 50 },
+            'safe': { hue: 162, saturation: 65, lightness: isDark ? 50 : 45 }
+        };
+        
+        const config = severityMap[severity.toLowerCase()] || severityMap['medium'];
+        return `hsl(${config.hue}, ${config.saturation}%, ${config.lightness}%)`;
+    }
+}
+
+// Enhanced Search and Filter System
+class SearchFilterManager {
+    constructor(containerId, options = {}) {
+        this.container = document.getElementById(containerId);
+        this.options = {
+            placeholder: 'Search...',
+            filters: [],
+            onSearch: null,
+            onFilter: null,
+            debounceDelay: 300,
+            ...options
+        };
+        
+        this.searchTerm = '';
+        this.activeFilters = new Set();
+        this.init();
+    }
+
+    init() {
+        if (!this.container) return;
+        
+        this.render();
+        this.setupEventListeners();
+    }
+
+    render() {
+        this.container.innerHTML = `
+            <div class="flex flex-col sm:flex-row gap-4 mb-4">
+                <div class="search-container flex-1">
+                    <i class="search-icon fas fa-search"></i>
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        placeholder="${this.options.placeholder}"
+                        id="search-input-${this.container.id}"
+                    >
+                </div>
+                ${this.options.filters.length > 0 ? `
+                    <div class="flex flex-wrap gap-2">
+                        ${this.options.filters.map(filter => `
+                            <button 
+                                class="filter-btn px-3 py-2 text-sm border rounded-md transition-colors"
+                                data-filter="${filter.value}"
+                                style="border-color: var(--border-color); color: var(--text-secondary);"
+                            >
+                                <i class="${filter.icon || 'fas fa-filter'} mr-1"></i>
+                                ${filter.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            </div>
+            ${this.activeFilters.size > 0 ? `
+                <div class="flex flex-wrap gap-2 mb-4">
+                    ${Array.from(this.activeFilters).map(filter => `
+                        <div class="filter-chip">
+                            <span>${filter}</span>
+                            <button class="filter-chip-remove" data-remove="${filter}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+        `;
+    }
+
+    setupEventListeners() {
+        const searchInput = document.getElementById(`search-input-${this.container.id}`);
+        if (searchInput) {
+            searchInput.addEventListener('input', CommonUtils.debounce((e) => {
+                this.searchTerm = e.target.value;
+                this.triggerSearch();
+            }, this.options.debounceDelay));
+        }
+
+        // Filter buttons
+        this.container.addEventListener('click', (e) => {
+            if (e.target.closest('.filter-btn')) {
+                const filterValue = e.target.closest('.filter-btn').dataset.filter;
+                this.toggleFilter(filterValue);
+            }
+            
+            if (e.target.closest('.filter-chip-remove')) {
+                const filterValue = e.target.closest('.filter-chip-remove').dataset.remove;
+                this.removeFilter(filterValue);
+            }
+        });
+    }
+
+    toggleFilter(filterValue) {
+        if (this.activeFilters.has(filterValue)) {
+            this.activeFilters.delete(filterValue);
+        } else {
+            this.activeFilters.add(filterValue);
+        }
+        
+        this.render();
+        this.setupEventListeners();
+        this.triggerFilter();
+    }
+
+    removeFilter(filterValue) {
+        this.activeFilters.delete(filterValue);
+        this.render();
+        this.setupEventListeners();
+        this.triggerFilter();
+    }
+
+    triggerSearch() {
+        if (this.options.onSearch) {
+            this.options.onSearch(this.searchTerm, Array.from(this.activeFilters));
+        }
+    }
+
+    triggerFilter() {
+        if (this.options.onFilter) {
+            this.options.onFilter(Array.from(this.activeFilters), this.searchTerm);
+        }
+    }
+
+    getSearchTerm() {
+        return this.searchTerm;
+    }
+
+    getActiveFilters() {
+        return Array.from(this.activeFilters);
+    }
+
+    clearAll() {
+        this.searchTerm = '';
+        this.activeFilters.clear();
+        this.render();
+        this.setupEventListeners();
+        this.triggerSearch();
     }
 }
 
